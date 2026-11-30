@@ -22,6 +22,7 @@ function SignupPage() {
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [isCodeSent, setIsCodeSent] = useState(false)
+  const [isCodeVerified, setIsCodeVerified] = useState(false)
   const [errors, setErrors] = useState<SignupErrors>({})
 
   // 특정 칸의 에러 하나만 지우기
@@ -46,6 +47,9 @@ function SignupPage() {
 
     // TODO: 백엔드 API 나오면 인증 메일 요청
     console.log('인증 요청', email)
+    setIsCodeVerified(false)
+    setCode('')
+    clearError('code')
     setIsCodeSent(true)
   }
 
@@ -58,6 +62,12 @@ function SignupPage() {
 
     // TODO: 백엔드 API 나오면 인증번호 확인 요청
     console.log('인증번호 확인', code)
+    // 인증 API가 연결되면 성공 응답을 받은 경우에만 true로 설정합니다.
+    setIsCodeVerified(false)
+    setErrors((prev) => ({
+      ...prev,
+      code: '인증 기능을 사용할 수 없습니다. 잠시 후 다시 시도해주세요.',
+    }))
   }
 
   // 가입하기 전 전체 검사
@@ -66,6 +76,9 @@ function SignupPage() {
 
     if (!name) newErrors.name = '이름을 입력해주세요'
     newErrors.email = checkEmail()
+    if (!isCodeSent || !isCodeVerified) {
+      newErrors.code = '이메일 인증을 완료해주세요'
+    }
     if (!password) newErrors.password = '비밀번호를 입력해주세요'
     if (password !== passwordConfirm) newErrors.passwordConfirm = '비밀번호가 달라요'
 
@@ -105,7 +118,11 @@ function SignupPage() {
           error={errors.email}
           onChange={(e) => {
             setEmail(e.target.value)
+            setIsCodeSent(false)
+            setIsCodeVerified(false)
+            setCode('')
             clearError('email')
+            clearError('code')
           }}
           action={
             <button
@@ -131,6 +148,7 @@ function SignupPage() {
               error={errors.code}
               onChange={(e) => {
                 setCode(e.target.value.replace(/\D/g, '')) // 숫자만 남김
+                setIsCodeVerified(false)
                 clearError('code')
               }}
               action={
