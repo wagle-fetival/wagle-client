@@ -14,12 +14,13 @@ function AuthLayout({ title, children }: AuthLayoutProps) {
   const navigate = useNavigate()
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center bg-cream px-4 pt-20 pb-10">
-      {/* 뒤로가기 버튼 */}
+    // 배경: cream → ivory
+    <div className="relative flex min-h-screen flex-col items-center bg-ivory px-4 pt-20 pb-10">
+      {/* 뒤로가기 버튼: 노란 배경 → 갈색(cocoa) 배경 + 흰 글자 */}
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="absolute left-6 top-6 flex items-center gap-1 rounded-full bg-honey px-4 py-2 text-sm font-semibold text-brown-dark shadow"
+        className="absolute top-6 left-6 flex items-center gap-1 rounded-full bg-cocoa px-4 py-2 text-sm font-semibold text-white shadow"
       >
         <svg
           width="14"
@@ -34,13 +35,14 @@ function AuthLayout({ title, children }: AuthLayoutProps) {
         뒤로가기
       </button>
 
-      {/* 로고 */}
-      <img src={logoIcon} alt="" className="w-16" />
-      <img src={logoText} alt="Wogle" className="mt-1 w-32" />
+      {/* 로고: 디자인처럼 조금 더 크게 */}
+      <img src={logoIcon} alt="" className="w-20" />
+      <img src={logoText} alt="Wogle" className="mt-1 w-36" />
 
       {/* 흰 카드 */}
       <div className="mt-6 w-full max-w-sm rounded-2xl bg-white p-8 shadow-md">
-        <h1 className="text-center text-2xl font-bold text-brown-dark">{title}</h1>
+        {/* 제목: 진한 갈색 → 거의 검정(ink) */}
+        <h1 className="text-center text-2xl font-bold text-ink">{title}</h1>
         {children}
       </div>
     </div>
