@@ -31,4 +31,4 @@ function Input({ label, error, action, id, ...rest }: InputProps) {
   )
 }
 
-export default Inputgit add .
+export default Input  
