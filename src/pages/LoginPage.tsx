@@ -45,6 +45,7 @@ function LoginPage() {
           id="email"
           label="이메일"
           type="email"
+          placeholder="wagle@example.com"
           value={email}
           error={errors.email}
           onChange={(e) => {
@@ -65,21 +66,22 @@ function LoginPage() {
           }}
         />
 
+        {/* 로그인 버튼: brown-dark → cocoa */}
         <button
           type="submit"
-          className="mt-2 w-full rounded-full bg-brown-dark py-2.5 text-sm font-bold text-white shadow"
+          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow"
         >
           로그인 하기
         </button>
       </form>
 
-      {/* 구분선 */}
-      <hr className="my-5 border-brown/40" />
+      {/* 구분선: 연한 갈색으로 */}
+      <hr className="my-5 border-latte/40" />
 
-      {/* 회원가입 링크 */}
-      <p className="text-center text-sm text-brown-dark">
+      {/* 회원가입 링크: 질문 글자는 cocoa, 링크는 연한 갈색(latte) + 밑줄 */}
+      <p className="text-center text-sm font-semibold text-cocoa">
         회원이 아니신가요?{' '}
-        <Link to="/signup" className="font-bold">
+        <Link to="/signup" className="text-latte underline underline-offset-2">
           회원가입
         </Link>
       </p>
@@ -88,4 +90,3 @@ function LoginPage() {
 }
 
 export default LoginPage
-

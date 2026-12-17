@@ -125,10 +125,11 @@ function SignupPage() {
             clearError('code')
           }}
           action={
+            // 인증 요청 버튼: brown-dark → chestnut
             <button
               type="button"
               onClick={handleRequestCode}
-              className="shrink-0 rounded-full bg-brown-dark px-4 py-2 text-xs font-bold text-white"
+              className="shrink-0 rounded-full bg-chestnut px-4 py-2 text-xs font-bold text-white"
             >
               인증 요청
             </button>
@@ -152,17 +153,21 @@ function SignupPage() {
                 clearError('code')
               }}
               action={
+                // 확인 버튼: 노란색 → 연한 갈색(latte) + 흰 글자
                 <button
                   type="button"
                   onClick={handleVerifyCode}
-                  className="shrink-0 rounded-full bg-honey px-5 py-2 text-xs font-bold text-brown-dark"
+                  className="shrink-0 rounded-full bg-latte px-5 py-2 text-xs font-bold text-white"
                 >
                   확인
                 </button>
               }
             />
+            {/* 안내 문구: brown → caramel */}
             {!errors.code && (
-              <p className="text-center text-xs text-brown">메일로 받은 인증번호를 입력해주세요</p>
+              <p className="text-center text-xs text-caramel">
+                메일로 받은 인증번호를 입력해주세요
+              </p>
             )}
           </div>
         )}
@@ -192,18 +197,19 @@ function SignupPage() {
           }}
         />
 
+        {/* 가입하기 버튼: brown-dark → cocoa */}
         <button
           type="submit"
-          className="mt-2 w-full rounded-full bg-brown-dark py-2.5 text-sm font-bold text-white shadow"
+          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow"
         >
           가입하기
         </button>
       </form>
 
-      {/* 로그인 링크 */}
-      <p className="mt-5 text-center text-sm text-brown-dark">
+      {/* 로그인 링크: 로그인 페이지와 같은 스타일 */}
+      <p className="mt-5 text-center text-sm font-semibold text-cocoa">
         이미 계정이 있으신가요?{' '}
-        <Link to="/login" className="font-bold">
+        <Link to="/login" className="text-latte underline underline-offset-2">
           로그인
         </Link>
       </p>
