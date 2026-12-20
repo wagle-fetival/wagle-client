@@ -1,19 +1,103 @@
-/* Tailwind의 모든 스타일을 불러오는 한 줄 */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
-/* @theme: Tailwind에 우리 프로젝트만의 값을 추가하는 곳 */
-/* --color-이름 으로 적으면 bg-이름, text-이름, border-이름 클래스가 자동으로 생김 */
 @theme {
-  /* 페이지 전체 배경 (가장 연한 크림색) */
-  --color-cream: #fff6e9;
-  /* 입력창 배경 (연한 베이지) */
-  --color-butter: #f7e6c6;
-  /* 뒤로가기 버튼 등 포인트 (와플 노란색) */
-  --color-honey: #f8c66d;
-  /* 갈색 (버튼, 강조) */
-  --color-brown: #8b5e3c;
-  /* 진한 갈색 (제목, 로그인 버튼, 진한 글자) */
-  --color-brown-dark: #5a3a24;
-  /* 에러 메시지 (팔레트에는 없지만 디자인의 빨간 에러 문구용) */
-  --color-error: #e5484d;
+  --color-wagle-paper: #fdfbf8;
+  --color-wagle-cream: #f7f1e8;
+  --color-wagle-brown: #6f5233;
+  --color-wagle-brown-dark: #644024;
+  --color-wagle-taupe: #987b5f;
+  --color-wagle-muted: #988060;
+  --color-wagle-line: #ddc8ba;
+  --color-wagle-gold: #ffd081;
+  --font-display: 'Fredoka', 'Inter', sans-serif;
+  --font-kr: 'Noto Sans KR', 'Inter', sans-serif;
+  --shadow-card: 0 8px 24px #41280f14;
+  --shadow-auth: -2px -2px 7px #ffffffb8, 4px 4px 5px #3d2e1f3b;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: 'Inter', 'Noto Sans KR', sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+.auth-input {
+  height: 34px;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: #f7f1e8eb;
+  padding: 0 18px;
+  color: #49351f;
+  outline: none;
+  font-size: 13px;
+}
+.auth-input:focus {
+  box-shadow: 0 0 0 2px #b89d8d66;
+}
+.auth-label {
+  display: block;
+  margin-top: 11px;
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0a0908;
+}
+.auth-primary {
+  height: 36px;
+  width: 100%;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 18px;
+  background: #6f5233;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 4px 10px #59381f26;
+  cursor: pointer;
+}
+.auth-small-button {
+  height: 34px;
+  width: 80px;
+  flex: none;
+  border: 0;
+  border-radius: 17px;
+  background: #744528;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-small-button.muted {
+  background: #ddcbb2;
+  color: #744528;
+}
+.auth-divider {
+  height: 1px;
+  margin: 24px -4px 14px;
+  background: #7a756b;
+}
+.auth-prompt {
+  margin: 0 0 20px;
+  text-align: center;
+  color: #744528;
+  font-size: 14px;
+  font-weight: 700;
+}
+.auth-prompt a {
+  color: #b89d8d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
