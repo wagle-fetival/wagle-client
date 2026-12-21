@@ -8,9 +8,9 @@ type InputProps = ComponentProps<'input'> & {
 
 function Input({ label, error, action, id, ...rest }: InputProps) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       {/* 라벨: 진한 갈색 → 거의 검정(ink) */}
-      <label htmlFor={id} className="text-sm font-bold text-ink">
+      <label htmlFor={id} className="text-[13px] font-bold tracking-tight text-ink sm:text-sm">
         {label}
       </label>
 
@@ -19,7 +19,7 @@ function Input({ label, error, action, id, ...rest }: InputProps) {
         {/* 배경 butter → sand, 안내 글자 caramel, 클릭하면 갈색 테두리 */}
         <input
           id={id}
-          className="w-full min-w-0 flex-1 rounded-full bg-sand px-4 py-2 text-sm text-ink outline-none placeholder:text-caramel focus:ring-2 focus:ring-cocoa/40"
+          className="h-11 w-full min-w-0 flex-1 rounded-xl border border-transparent bg-sand px-4 text-sm text-ink outline-none transition placeholder:text-caramel focus:border-latte focus:ring-4 focus:ring-latte/15"
           {...rest}
         />
         {action}

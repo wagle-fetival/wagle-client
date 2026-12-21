@@ -129,7 +129,7 @@ function SignupPage() {
             <button
               type="button"
               onClick={handleRequestCode}
-              className="shrink-0 rounded-full bg-chestnut px-4 py-2 text-xs font-bold text-white"
+              className="h-10 shrink-0 rounded-xl bg-chestnut px-4 text-xs font-bold text-white transition hover:bg-cocoa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-latte"
             >
               인증 요청
             </button>
@@ -157,7 +157,7 @@ function SignupPage() {
                 <button
                   type="button"
                   onClick={handleVerifyCode}
-                  className="shrink-0 rounded-full bg-latte px-5 py-2 text-xs font-bold text-white"
+                  className="h-10 shrink-0 rounded-xl bg-latte px-5 text-xs font-bold text-white transition hover:bg-cocoa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-latte"
                 >
                   확인
                 </button>
@@ -200,7 +200,7 @@ function SignupPage() {
         {/* 가입하기 버튼: brown-dark → cocoa */}
         <button
           type="submit"
-          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow"
+          className="mt-2 h-11 w-full rounded-xl bg-cocoa text-sm font-bold text-white shadow-sm transition hover:bg-chestnut focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-latte/30"
         >
           가입하기
         </button>

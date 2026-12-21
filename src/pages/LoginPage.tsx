@@ -69,7 +69,7 @@ function LoginPage() {
         {/* 로그인 버튼: brown-dark → cocoa */}
         <button
           type="submit"
-          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow"
+          className="mt-2 h-11 w-full rounded-xl bg-cocoa text-sm font-bold text-white shadow-sm transition hover:bg-chestnut focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-latte/30"
         >
           로그인 하기
         </button>
