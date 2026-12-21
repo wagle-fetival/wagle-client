@@ -2,18 +2,10 @@ import BottomNav from '../components/BottomNav'
 import FestivalSidebar from '../components/FestivalSidebar'
 import Header from '../components/Header'
 import Hero from '../components/Hero'
-import PerformanceList from '../components/PerformanceList'
-import { isToday } from '../utils/date'
-import { mockPerformances } from '../utils/mockPerformances'
+import TodayPerformances from '../components/TodayPerformances'
 
 // 동백제 공연정보 페이지
 function PerformancesPage() {
-  // TODO: 백엔드 API 나오면 임시 데이터 대신 getPerformances() 결과를 쓰고, 동백제 공연만 고르기
-  // 오늘 공연만 골라서(filter) 시작 시간이 빠른 순서로 정렬(sort)
-  const todayPerformances = mockPerformances
-    .filter((performance) => isToday(performance.startTime))
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
-
   return (
     <div className="flex min-h-screen flex-col bg-wagle-paper text-wagle-brown">
       <Header active="dongbaek" />
@@ -30,7 +22,7 @@ function PerformancesPage() {
             <h2 className="rounded-full bg-wagle-cream py-3 text-center text-xl font-bold shadow-sm md:text-3xl">
               오늘의 공연 <span aria-hidden="true">🎤</span>
             </h2>
-            <PerformanceList performances={todayPerformances} />
+            <TodayPerformances />
           </section>
 
           <section className="mt-8 rounded-2xl border border-wagle-brown bg-wagle-cream p-5">
