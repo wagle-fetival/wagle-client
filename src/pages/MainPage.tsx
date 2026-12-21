@@ -101,14 +101,7 @@ function MainPage() {
 
   return (
     <div className="min-h-screen bg-wagle-paper text-wagle-brown pl-[148px]">
-      <aside className="fixed inset-y-0 left-0 z-30 w-[148px] border-r border-wagle-line bg-[#fdfbf8] px-3.5 pt-[128px]">
-        <a
-          href="#home"
-          aria-label="와글 메인"
-          className="absolute left-7 top-5 hidden w-[92px] md:block"
-        >
-          <img src="/logo.png" alt="와글" className="w-full" />
-        </a>
+      <aside className="fixed bottom-0 left-0 top-[76px] z-30 w-[148px] border-r border-wagle-line bg-[#fdfbf8] px-3.5 pt-14">
         <div className="space-y-8 text-[11px] font-semibold text-wagle-brown">
           <div>
             <p className="mb-3 text-[10px] font-extrabold text-wagle-muted">☷ 카테고리</p>
@@ -158,7 +151,7 @@ function MainPage() {
         <a
           href="#home"
           aria-label="와글 메인"
-          className="flex w-[150px] items-center md:invisible md:w-[240px]"
+          className="flex w-[150px] items-center md:w-[240px]"
         >
           <img src="/logo.png" alt="와글" className="h-auto w-full object-contain" />
         </a>
