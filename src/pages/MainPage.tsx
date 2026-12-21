@@ -101,7 +101,53 @@ function MainPage() {
   )
 
   return (
-    <div className="min-h-screen bg-wagle-paper text-wagle-brown">
+    <div className="min-h-screen bg-wagle-paper text-wagle-brown lg:pl-[230px]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[230px] border-r border-wagle-line bg-[#fdfbf8] px-7 pt-[150px] lg:block">
+        <div className="space-y-8 text-[13px] font-semibold text-wagle-brown">
+          <div>
+            <p className="mb-3 text-xs font-extrabold text-wagle-muted">☷ 카테고리</p>
+            <Link to="#dongbaek" className="mb-2 block hover:text-wagle-taupe">
+              ⌖ 부스 보기
+            </Link>
+            <div className="ml-5 space-y-2 text-xs text-wagle-muted">
+              <a href="#dongbaek">1학년</a>
+              <a href="#dongbaek">2학년</a>
+              <a
+                href="#dongbaek"
+                className="block rounded-full bg-wagle-taupe px-3 py-1 text-white"
+              >
+                부스 신청하기
+              </a>
+            </div>
+          </div>
+          <div>
+            <p className="mb-3 text-xs font-extrabold">♧ 공연</p>
+            <div className="ml-5 space-y-2 text-xs text-wagle-muted">
+              <a href="#devfest" className="block">
+                공연 정보
+              </a>
+              <a href="#devfest" className="block">
+                공연 신청하기
+              </a>
+            </div>
+          </div>
+          <div>
+            <a href="#ape" className="block text-xs font-extrabold">
+              ♕ 명예의 전당
+            </a>
+          </div>
+          <div>
+            <a href="#home" className="block text-xs font-extrabold">
+              ⓘ 안내
+            </a>
+          </div>
+          <div>
+            <a href="#home" className="block text-xs font-extrabold">
+              ▣ 실시간 채팅
+            </a>
+          </div>
+        </div>
+      </aside>
       <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-wagle-line bg-wagle-paper/95 px-4 backdrop-blur md:h-[116px] md:px-[3%]">
         <a href="#home" aria-label="와글 메인" className="flex w-[150px] items-center md:w-[240px]">
           <img src="/logo.png" alt="와글" className="h-auto w-full object-contain" />
