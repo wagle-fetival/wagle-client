@@ -27,7 +27,7 @@ jobs:
 
       - run: npm run build
         env:
-          VITE_API_URL: http://service.gsmsv.site:22133
+          VITE_API_URL: https://wagle-api.https.gsmsv.site
 
   deploy:
     needs: build-check
@@ -80,7 +80,7 @@ jobs:
             echo "배포 커밋: $(git log -1 --oneline)"
 
             if [ ! -f .env ]; then
-              echo "VITE_API_URL=http://service.gsmsv.site:22133" > .env
+              echo "VITE_API_URL=https://wagle-api.https.gsmsv.site" > .env
             fi
             sed -i 's/\r$//' .env
 
