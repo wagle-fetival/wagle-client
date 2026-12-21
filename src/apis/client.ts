@@ -1,14 +1,16 @@
 // 서버 주소 (끝에 /가 있으면 제거). 비어 있으면 지금 화면과 같은 주소로 요청
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
-// 요청이 실패했을 때 던지는 에러 (status: 400, 401 같은 상태 코드)
+// 요청이 실패했을 때 던지는 에러
 export class ApiError extends Error {
-  status: number
+  status: number // 상태 코드 (400, 401 등)
+  code: string // 서버가 정한 에러 종류 (예: EMAIL_DUPLICATED)
 
-  constructor(status: number, message: string) {
+  constructor(status: number, code: string, message: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.code = code
   }
 }
 
@@ -25,13 +27,18 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-// 서버가 보낸 에러 메시지 꺼내기 (없으면 기본 문구)
-function getErrorMessage(body: unknown, status: number): string {
-  if (typeof body === 'string' && body) return body
-  if (typeof body === 'object' && body !== null && 'message' in body) {
-    if (typeof body.message === 'string' && body.message) return body.message
+// 실패 응답 { code, message }를 ApiError로 바꾸기 (없는 값은 기본값 사용)
+function toApiError(status: number, body: unknown): ApiError {
+  const { code, message } = (typeof body === 'object' && body !== null ? body : {}) as {
+    code?: unknown
+    message?: unknown
   }
-  return `요청에 실패했어요 (${status})`
+
+  return new ApiError(
+    status,
+    typeof code === 'string' && code ? code : 'UNKNOWN',
+    typeof message === 'string' && message ? message : `요청에 실패했어요 (${status})`,
+  )
 }
 
 // 모든 API가 같이 쓰는 요청 함수
@@ -46,8 +53,8 @@ async function request<T>(method: string, path: string, data?: unknown): Promise
 
   const body = await readBody(response)
 
-  // 200번대가 아니면 에러 던지기
-  if (!response.ok) throw new ApiError(response.status, getErrorMessage(body, response.status))
+  // 200번대가 아니면 에러 던지기 (200, 201은 모두 성공)
+  if (!response.ok) throw toApiError(response.status, body)
 
   return body as T
 }
