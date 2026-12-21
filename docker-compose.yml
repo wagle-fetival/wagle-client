@@ -7,5 +7,5 @@ services:
     image: wagle-client
     container_name: wagle-client
     ports:
-      - "10000:80"
+      - '10000:80'
     restart: always
