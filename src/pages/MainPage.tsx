@@ -120,8 +120,10 @@ function MainPage() {
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-2 text-sm font-semibold md:flex">
+        {/* shrink-0: 좁은 화면에서 글자 대신 로고가 줄어들게 함 */}
+        <div className="flex shrink-0 items-center gap-3">
+          {/* 휴대폰에서는 글자와 간격을 작게, md(768px) 이상은 기존 크기 */}
+          <div className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap md:gap-2 md:text-sm">
             {/* 로그인·회원가입은 별도 페이지라서 Link로 이동 */}
             <Link to="/login" className="text-wagle-brown hover:text-wagle-taupe">
               로그인
