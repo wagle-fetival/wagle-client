@@ -8,6 +8,10 @@ import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
 import SignupPage from './pages/SignupPage'
 import FestivalManagementPage from './pages/FestivalManagementPage'
+import EventBoothPage from './pages/festival/EventBoothPage'
+import PerformanceApplyPage from './pages/festival/PerformanceApplyPage'
+import PerformanceEditPage from './pages/festival/PerformanceEditPage'
+import BoothPosterPage from './pages/festival/BoothPosterPage'
 
 function App() {
   return (
@@ -19,7 +23,10 @@ function App() {
         {/* 로그인, 회원가입 페이지 */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/festival/:section" element={<FestivalManagementPage />} />
+        <Route path="/festival/booth" element={<EventBoothPage />} />
+        <Route path="/festival/apply" element={<PerformanceApplyPage />} />
+        <Route path="/festival/edit" element={<PerformanceEditPage />} />
+        <Route path="/festival/poster" element={<BoothPosterPage />} />
 
         {/* 그 외 주소는 메인으로 이동 (replace: 잘못된 주소를 방문 기록에 남기지 않음) */}
         <Route path="*" element={<Navigate to="/" replace />} />
