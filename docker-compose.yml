@@ -1,0 +1,11 @@
+services:
+  client:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    image: wagle-client
+    container_name: wagle-client
+    ports:
+      - '10000:80'
+    restart: always
