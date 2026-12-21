@@ -100,8 +100,8 @@ function MainPage() {
   )
 
   return (
-    <div className="min-h-screen bg-wagle-paper text-wagle-brown lg:pl-[148px]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[148px] border-r border-wagle-line bg-[#fdfbf8] px-3.5 pt-[128px] lg:block">
+    <div className="min-h-screen bg-wagle-paper text-wagle-brown md:pl-[148px]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[148px] border-r border-wagle-line bg-[#fdfbf8] px-3.5 pt-[128px] md:block">
         <div className="space-y-8 text-[11px] font-semibold text-wagle-brown">
           <div>
             <p className="mb-3 text-[10px] font-extrabold text-wagle-muted">☷ 카테고리</p>
