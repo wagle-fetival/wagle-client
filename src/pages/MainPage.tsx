@@ -47,11 +47,10 @@ const apeTeams = [
 ]
 
 const booths = [
-  ['학생회', '쿠키 만들기', '직접 꾸미고 구워 만드는 세상의 단 하나뿐인 쿠키'],
-  ['1학년', '라면가게', '꼬들꼬들한 라면을 맛보세요'],
-  ['1학년', '풍선다트', '풍선을 터트리면 푸짐한 상품이!'],
-  ['1학년', '슬라임카페', '중독성 있는 슬라임 만들기'],
-  ['1학년', '동물원', '귀여운 동물 친구들과 행복한 시간'],
+  ['1-1', '라면가게', '꼬들꼬들한 라면판니다'],
+  ['1-2', '풍선다트', '풍선을 터트리면 푸짐한 상품이!'],
+  ['1-3', '슬라임카페', '중독성 있는 슬라임 만들기'],
+  ['1-4', '동물원', '귀여운 동물 친구들과 행복한 시간'],
 ]
 
 function pageFromHash(): Page {
@@ -432,8 +431,24 @@ function DongbaekPage({
 }) {
   return (
     <>
-      <Hero title="동백제" subtitle="GSM 축제 - 학교 축제" />
-      <div className="my-6 flex flex-wrap gap-2">
+      <section className="relative my-7 flex h-[190px] items-center overflow-hidden rounded-[18px] bg-wagle-cream px-9 md:my-7 md:h-[220px]">
+        <div className="relative z-10">
+          <span className="rounded-full bg-wagle-taupe px-3 py-1 text-[11px] font-bold text-white">
+            소마고 축제
+          </span>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-wagle-brown md:text-5xl">
+            동백제
+          </h1>
+          <p className="mt-1 text-sm font-medium text-wagle-muted">GSM 축제 - 학교 축제</p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute -right-5 -top-3 rotate-[-18deg] text-[170px] opacity-35"
+        >
+          🧇
+        </span>
+      </section>
+      <div className="mb-5 flex flex-wrap gap-2">
         {(
           [
             ['booths', '부스 보기'],
@@ -451,14 +466,17 @@ function DongbaekPage({
         ))}
       </div>
       {view === 'booths' && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2">
           {booths.map(([tag, name, desc]) => (
-            <article key={name} className="min-h-[190px] rounded-2xl bg-white p-7 shadow-card">
-              <span className="rounded-full bg-wagle-brown-dark px-4 py-2 text-sm font-bold text-white">
+            <article
+              key={name}
+              className="min-h-[132px] rounded-xl border border-[#eee7df] bg-white px-5 py-4 shadow-[2px_3px_0_#d8d2ca]"
+            >
+              <span className="rounded-full bg-wagle-brown-dark px-4 py-1 text-xs font-bold text-white">
                 {tag}
               </span>
-              <h2 className="mt-5 text-2xl font-bold text-[#1f1a15]">{name}</h2>
-              <p className="mt-2 leading-relaxed text-wagle-muted">{desc}</p>
+              <h2 className="mt-3 text-xl font-extrabold text-[#1f1a15]">{name}</h2>
+              <p className="mt-1 text-sm font-medium text-wagle-muted">{desc}</p>
             </article>
           ))}
         </div>
