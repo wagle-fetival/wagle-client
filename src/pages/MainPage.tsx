@@ -101,28 +101,28 @@ function MainPage() {
   )
 
   return (
-    <div className="min-h-screen bg-wagle-paper text-wagle-brown lg:pl-[230px]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[230px] border-r border-wagle-line bg-[#fdfbf8] px-7 pt-[150px] lg:block">
-        <div className="space-y-8 text-[13px] font-semibold text-wagle-brown">
+    <div className="min-h-screen bg-wagle-paper text-wagle-brown lg:pl-[148px]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[148px] border-r border-wagle-line bg-[#fdfbf8] px-3.5 pt-[128px] lg:block">
+        <div className="space-y-8 text-[11px] font-semibold text-wagle-brown">
           <div>
-            <p className="mb-3 text-xs font-extrabold text-wagle-muted">☷ 카테고리</p>
+            <p className="mb-3 text-[10px] font-extrabold text-wagle-muted">☷ 카테고리</p>
             <Link to="#dongbaek" className="mb-2 block hover:text-wagle-taupe">
               ⌖ 부스 보기
             </Link>
-            <div className="ml-5 space-y-2 text-xs text-wagle-muted">
+            <div className="ml-4 space-y-2 text-[10px] text-wagle-muted">
               <a href="#dongbaek">1학년</a>
               <a href="#dongbaek">2학년</a>
               <a
                 href="#dongbaek"
-                className="block rounded-full bg-wagle-taupe px-3 py-1 text-white"
+                className="block rounded-full bg-wagle-taupe px-2 py-1 text-center text-white"
               >
                 부스 신청하기
               </a>
             </div>
           </div>
           <div>
-            <p className="mb-3 text-xs font-extrabold">♧ 공연</p>
-            <div className="ml-5 space-y-2 text-xs text-wagle-muted">
+            <p className="mb-3 text-[10px] font-extrabold">♧ 공연</p>
+            <div className="ml-4 space-y-2 text-[10px] text-wagle-muted">
               <a href="#devfest" className="block">
                 공연 정보
               </a>
