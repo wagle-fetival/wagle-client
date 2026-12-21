@@ -148,11 +148,7 @@ function MainPage() {
         </div>
       </aside>
       <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-wagle-line bg-wagle-paper/95 px-4 backdrop-blur md:h-[116px] md:px-[3%]">
-        <a
-          href="#home"
-          aria-label="와글 메인"
-          className="flex w-[150px] items-center md:w-[240px]"
-        >
+        <a href="#home" aria-label="와글 메인" className="flex w-[150px] items-center md:w-[240px]">
           <img src="/logo.png" alt="와글" className="h-auto w-full object-contain" />
         </a>
         <nav
