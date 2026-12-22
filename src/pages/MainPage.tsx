@@ -1,7 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-type Page = 'home' | 'devfest' | 'ape' | 'dongbaek' | 'mypage' | 'sports'
+type Page =
+  | 'home'
+  | 'devfest'
+  | 'ape'
+  | 'dongbaek'
+  | 'mypage'
+  | 'sports'
+  | 'performances'
+  | 'performance-register'
 type BoothView = 'booths' | 'register' | 'confirm'
 type Application = {
   team: string
@@ -56,7 +64,18 @@ const booths = [
 
 function pageFromHash(): Page {
   const key = window.location.hash.replace('#', '').split('/')[0] as Page
-  return ['home', 'devfest', 'ape', 'dongbaek', 'mypage', 'sports'].includes(key) ? key : 'home'
+  return [
+    'home',
+    'devfest',
+    'ape',
+    'dongbaek',
+    'mypage',
+    'sports',
+    'performances',
+    'performance-register',
+  ].includes(key)
+    ? key
+    : 'home'
 }
 
 function readApplication(): Application | null {
@@ -143,7 +162,12 @@ function MainPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
+      {(page === 'performances' || page === 'performance-register') && (
+        <PerformanceSidebar page={page} />
+      )}
+      <main
+        className={`mx-auto max-w-[1440px] px-[5%] pb-28 md:px-[6.45%] ${page === 'performances' || page === 'performance-register' ? 'lg:ml-[307px] lg:max-w-none' : ''}`}
+      >
         {page === 'home' && <HomePage />}
         {(page === 'ape' || page === 'devfest') && (
           <FestivalPage
@@ -168,6 +192,8 @@ function MainPage() {
             onCancel={cancelApplication}
           />
         )}
+        {page === 'performances' && <PerformanceInfo />}
+        {page === 'performance-register' && <PerformanceRegister />}
         {page === 'mypage' && (
           <MyPage
             application={application}
@@ -366,6 +392,135 @@ function FestivalPage({
             </div>
           </article>
         ))}
+      </div>
+    </>
+  )
+}
+
+function PerformanceSidebar({ page }: { page: 'performances' | 'performance-register' }) {
+  return (
+    <aside className="fixed bottom-0 left-0 top-[116px] hidden w-[307px] border-r border-wagle-line bg-wagle-paper px-7 pt-24 text-sm font-semibold lg:block">
+      <p className="mb-8 text-base">☷ 카테고리</p>
+      <p>⌖ 부스 보기</p>
+      <p className="ml-8 mt-2 text-wagle-muted">
+        포스터 보러가기
+        <br />
+        1학년
+        <br />
+        2학년
+        <br />
+        3학년
+      </p>
+      <p className="mt-14">♧ 공연</p>
+      <a
+        href="#performances"
+        className={`mt-3 block rounded-full px-4 py-2 ${page === 'performances' ? 'bg-wagle-taupe text-white' : ''}`}
+      >
+        공연 정보
+      </a>
+      <a
+        href="#performance-register"
+        className={`block px-4 py-2 ${page === 'performance-register' ? 'rounded-full bg-wagle-taupe text-white' : ''}`}
+      >
+        공연 신청하기
+      </a>
+      <p className="mt-14">♧ 이벤트 부스</p>
+      <p className="mt-14">ⓘ 안내</p>
+      <p className="mt-14">▣ 실시간 채팅</p>
+    </aside>
+  )
+}
+
+function PerformanceBanner({ title }: { title: string }) {
+  return (
+    <section className="relative my-[66px] flex h-[220px] items-center overflow-hidden rounded-[20px] bg-wagle-cream px-[86px]">
+      <div className="relative z-10">
+        <span className="rounded-[20px] bg-wagle-taupe px-3 py-2 text-sm font-bold text-white">
+          소마고 축제
+        </span>
+        <h1 className="mt-4 text-5xl font-extrabold text-wagle-brown">{title}</h1>
+        <p className="mt-1 text-xl text-wagle-muted">GSM 축제 - 학교 축제</p>
+      </div>
+      <span className="absolute right-10 text-[180px] opacity-30">🧇</span>
+    </section>
+  )
+}
+
+function PerformanceInfo() {
+  return (
+    <>
+      <PerformanceBanner title="공연정보" />
+      <section className="rounded-[20px] bg-white p-8 shadow-card">
+        <div className="mb-8 rounded-full bg-[#efe8e0] py-3 text-center text-2xl font-bold">
+          오늘의 공연 🎤
+        </div>
+        <div className="grid md:grid-cols-[180px_1fr] md:gap-12">
+          <div className="space-y-5 border-r border-wagle-brown pr-8">
+            <span className="block rounded-full bg-wagle-butter px-4 py-2 text-center">보컬</span>
+            <span className="block rounded-full bg-wagle-butter px-4 py-2 text-center">댄스</span>
+            <span className="block rounded-full bg-wagle-butter px-4 py-2 text-center">밴드</span>
+          </div>
+          <div className="space-y-7 text-2xl text-wagle-clay">
+            <p>• 가영이와 아이들</p>
+            <p>• 오엠지졸</p>
+            <p>• 무지개같은 아이들</p>
+          </div>
+        </div>
+      </section>
+      <div className="mt-10 rounded-[20px] border-2 border-wagle-brown bg-wagle-cream p-5">
+        <b>공연 관람 안내</b>
+        <p className="mt-2 text-sm text-wagle-muted">
+          질서를 지키며 입장 부탁드리고, 좌석은 선착순으로 운영됩니다.
+        </p>
+      </div>
+    </>
+  )
+}
+
+function PerformanceRegister() {
+  const fields = ['팀 이름', '대표자', '연락처', '공연 유형', '희망 시간', '공연 인원']
+  return (
+    <>
+      <PerformanceBanner title="공연 신청하기" />
+      <p className="mb-3 text-3xl font-extrabold">신청서 작성</p>
+      <p className="mb-5 text-sm text-wagle-muted">팀 정보와 필요장비를 작성해주세요</p>
+      <div className="grid gap-6 lg:grid-cols-[650px_332px]">
+        <form
+          className="grid grid-cols-2 gap-5 rounded-[20px] bg-white p-10 shadow-card"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          {fields.map((field) => (
+            <label key={field} className="text-sm font-bold">
+              {field}
+              <input
+                className="mt-2 w-full rounded-xl bg-[#fff8ee] px-4 py-4 font-normal"
+                required
+              />
+            </label>
+          ))}
+          <label className="col-span-2 text-sm font-bold">
+            상세 내용
+            <textarea
+              rows={2}
+              className="mt-2 w-full rounded-xl bg-[#fff8ee] px-4 py-3 font-normal"
+            />
+          </label>
+          <div className="col-span-2 flex justify-center gap-3">
+            <button type="button" className="rounded-full bg-[#efe8e0] px-8 py-2">
+              임시저장
+            </button>
+            <button className="rounded-full bg-wagle-brown px-8 py-2 text-white">신청하기</button>
+          </div>
+        </form>
+        <aside className="rounded-[20px] bg-white p-8 shadow-card">
+          <h2 className="text-2xl font-bold">신청 안내</h2>
+          <ol className="mt-8 space-y-6 text-sm text-wagle-muted">
+            <li>① 공연 신청 정보를 입력해주세요.</li>
+            <li>② 담당자가 신청 내용을 확인합니다.</li>
+            <li>③ 승인 결과를 안내해드립니다.</li>
+            <li>④ 신청 완료 후 수정할 수 있습니다.</li>
+          </ol>
+        </aside>
       </div>
     </>
   )
