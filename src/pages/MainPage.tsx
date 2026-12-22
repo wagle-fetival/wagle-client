@@ -95,10 +95,13 @@ function MainPage() {
   const [query, setQuery] = useState('')
   const [profileSaved, setProfileSaved] = useState(false)
   const [grade, setGrade] = useState<'all' | '1' | '2' | '3'>('all')
+  const [selectedBooth, setSelectedBooth] = useState<string | null>(null)
 
   useEffect(() => {
     const sync = () => {
       setPage(pageFromHash())
+      const booth = window.location.hash.match(/#dongbaek\/booth\/(.+)$/)?.[1]
+      setSelectedBooth(booth ?? null)
       const target = window.location.hash.split('/')[1]
       if (target === 'register') setBoothView('register')
       else if (target === 'performances') setBoothView('performances')
@@ -272,6 +275,11 @@ function MainPage() {
           <DongbaekPage
             view={boothView}
             grade={grade}
+            selectedBooth={selectedBooth}
+            onSelectBooth={(tag) => {
+              setSelectedBooth(tag)
+              window.location.hash = tag ? `#dongbaek/booth/${tag}` : '#dongbaek'
+            }}
             onViewChange={setBoothView}
             application={application}
             onSubmit={submitApplication}
@@ -490,6 +498,8 @@ function FestivalPage({
 function DongbaekPage({
   view,
   grade,
+  selectedBooth,
+  onSelectBooth,
   onViewChange,
   application,
   onSubmit,
@@ -497,6 +507,8 @@ function DongbaekPage({
 }: {
   view: BoothView
   grade: 'all' | '1' | '2' | '3'
+  selectedBooth: string | null
+  onSelectBooth: (tag: string) => void
   onViewChange: (view: BoothView) => void
   application: Application | null
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
@@ -540,14 +552,15 @@ function DongbaekPage({
           </button>
         ))}
       </div>
-      {view === 'booths' && (
+      {view === 'booths' && !selectedBooth && (
         <div className="grid gap-6 md:grid-cols-2">
           {booths
             .filter(([tag]) => grade === 'all' || tag.startsWith(`${grade}-`))
             .map(([tag, name, desc]) => (
               <article
                 key={name}
-                className="min-h-[132px] rounded-xl border border-[#eee7df] bg-white px-5 py-4 shadow-[2px_3px_0_#d8d2ca] md:min-h-[210px] md:rounded-[20px] md:px-8 md:py-8"
+                onClick={() => onSelectBooth(tag)}
+                className="min-h-[132px] cursor-pointer rounded-xl border border-[#eee7df] bg-white px-5 py-4 shadow-[2px_3px_0_#d8d2ca] transition hover:-translate-y-1 md:min-h-[210px] md:rounded-[20px] md:px-8 md:py-8"
               >
                 <span className="inline-flex h-[27px] min-w-[104px] items-center justify-center rounded-full bg-wagle-brown-dark px-4 py-1 text-xs font-bold text-white">
                   {tag}
@@ -566,6 +579,40 @@ function DongbaekPage({
           )}
         </div>
       )}
+      {view === 'booths' &&
+        selectedBooth &&
+        (() => {
+          const booth = booths.find(([tag]) => tag === selectedBooth)
+          return booth ? (
+            <section className="rounded-[20px] bg-white p-8 shadow-[2px_3px_0_#d8d2ca] md:p-12">
+              <button
+                onClick={() => onSelectBooth('')}
+                className="mb-8 text-sm font-semibold text-wagle-muted"
+              >
+                ← 부스 목록으로
+              </button>
+              <span className="inline-flex h-[27px] min-w-[104px] items-center justify-center rounded-full bg-wagle-brown-dark px-4 text-xs font-bold text-white">
+                {booth[0]}
+              </span>
+              <h1 className="mt-5 text-4xl font-extrabold text-[#1f1a15] md:text-5xl">
+                {booth[1]}
+              </h1>
+              <p className="mt-4 text-xl text-wagle-muted">{booth[2]}</p>
+              <div className="mt-10 grid gap-4 rounded-2xl bg-wagle-cream p-6 text-wagle-brown md:grid-cols-2">
+                <p>
+                  <strong>부스 위치</strong>
+                  <br />
+                  동백제 행사장
+                </p>
+                <p>
+                  <strong>운영 학년</strong>
+                  <br />
+                  {booth[0].split('-')[0]}학년
+                </p>
+              </div>
+            </section>
+          ) : null
+        })()}
       {view === 'register' && <BoothForm onSubmit={onSubmit} />}
       {view === 'performances' && (
         <section className="rounded-3xl bg-white p-8 shadow-card">
