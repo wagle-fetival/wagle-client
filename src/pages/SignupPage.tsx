@@ -21,6 +21,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const EMAIL_DOMAIN = '@gsm.hs.kr' // 이 도메인만 가입 가능
 const DOMAIN_ERROR = 'gsm.hs.kr 이메일만 사용할 수 있어요'
 
+// 한글 2~5자 (가~힣: 완성된 한글 글자만, ㄱ·ㅏ 같은 낱자는 안 됨)
+const NAME_REGEX = /^[가-힣]{2,5}$/
+
 // 8자 이상 + 영문, 숫자, 특수문자 각 1개 이상
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/
 
@@ -46,10 +49,15 @@ const toSignupErrors = (error: unknown): SignupErrors => {
   if (error instanceof ApiError) {
     if (error.code === 'EMAIL_DUPLICATED') return { email: '이미 가입된 이메일이에요' }
     if (error.code === 'EMAIL_NOT_VERIFIED') return { code: '이메일 인증을 완료해주세요' }
+    if (error.code === 'INVALID_NAME') return { name: error.message }
     if (error.code === 'INVALID_PASSWORD_FORMAT') return { password: error.message }
     if (error.code === 'EMAIL_DOMAIN_NOT_ALLOWED')
       return { email: 'gsm.hs.kr 이메일만 가입할 수 있어요' }
+    // 그 밖의 서버 에러는 서버 message를 그대로 보여줌
+    // (UNKNOWN: 응답에 code가 없음. 예: 서버가 꺼져서 개발용 프록시가 대신 준 에러 → 아래 기본 문구)
+    if (error.code !== 'UNKNOWN') return { form: error.message }
   }
+  // code 없는 응답이거나, 인터넷 끊김처럼 응답 자체가 없을 때
   return { form: '잠시 후 다시 시도해주세요' }
 }
 
@@ -130,7 +138,9 @@ function SignupPage() {
   const validate = () => {
     const newErrors: SignupErrors = {}
 
-    if (!name) newErrors.name = '이름을 입력해주세요'
+    const trimmedName = name.trim() // 앞뒤 공백 빼기
+    if (!trimmedName) newErrors.name = '이름을 입력해주세요'
+    else if (!NAME_REGEX.test(trimmedName)) newErrors.name = '이름은 한글 2~5자로 입력해주세요'
     newErrors.email = checkEmail()
     if (!isCodeVerified) {
       const message = '이메일 인증을 완료해주세요'
@@ -154,7 +164,7 @@ function SignupPage() {
 
     setIsSubmitting(true)
     try {
-      await signup(name, email, password)
+      await signup(name.trim(), email, password) // 검사한 것과 같은 값(공백 뺀 이름)을 보냄
       // 로그인으로 이동 (replace: 뒤로가기를 눌러도 가입 화면으로 돌아오지 않게 함)
       navigate('/login', { replace: true })
     } catch (error) {
