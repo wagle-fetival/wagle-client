@@ -9,7 +9,6 @@ import MainPage from './pages/MainPage'
 import PerformancesPage from './pages/PerformancesPage'
 import SignupPage from './pages/SignupPage'
 import EventBoothPage from './pages/festival/EventBoothPage'
-import PerformanceApplyPage from './pages/festival/PerformanceApplyPage'
 import PerformanceEditPage from './pages/festival/PerformanceEditPage'
 import BoothPosterPage from './pages/festival/BoothPosterPage'
 
@@ -27,7 +26,6 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/festival/booth" element={<EventBoothPage />} />
-        <Route path="/festival/apply" element={<PerformanceApplyPage />} />
         <Route path="/festival/edit" element={<PerformanceEditPage />} />
         <Route path="/festival/poster" element={<BoothPosterPage />} />
 
