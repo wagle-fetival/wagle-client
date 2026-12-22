@@ -502,40 +502,6 @@ function FestivalPage({
   )
 }
 
-function PerformanceSidebar({ page }: { page: 'performances' | 'performance-register' }) {
-  return (
-    <aside className="fixed bottom-0 left-0 top-[116px] hidden w-[307px] border-r border-wagle-line bg-wagle-paper px-7 pt-24 text-sm font-semibold lg:block">
-      <p className="mb-8 text-base">☷ 카테고리</p>
-      <p>⌖ 부스 보기</p>
-      <p className="ml-8 mt-2 text-wagle-muted">
-        포스터 보러가기
-        <br />
-        1학년
-        <br />
-        2학년
-        <br />
-        3학년
-      </p>
-      <p className="mt-14">♧ 공연</p>
-      <a
-        href="#performances"
-        className={`mt-3 block rounded-full px-4 py-2 ${page === 'performances' ? 'bg-wagle-taupe text-white' : ''}`}
-      >
-        공연 정보
-      </a>
-      <a
-        href="#performance-register"
-        className={`block px-4 py-2 ${page === 'performance-register' ? 'rounded-full bg-wagle-taupe text-white' : ''}`}
-      >
-        공연 신청하기
-      </a>
-      <p className="mt-14">♧ 이벤트 부스</p>
-      <p className="mt-14">ⓘ 안내</p>
-      <p className="mt-14">▣ 실시간 채팅</p>
-    </aside>
-  )
-}
-
 function PerformanceBanner({ title }: { title: string }) {
   return (
     <section className="relative my-[66px] flex h-[220px] items-center overflow-hidden rounded-[20px] bg-wagle-cream px-[86px]">
