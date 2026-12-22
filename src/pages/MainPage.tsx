@@ -587,12 +587,12 @@ function DongbaekPage({
             <section className="rounded-[20px] bg-white p-8 shadow-[2px_3px_0_#d8d2ca] md:p-12">
               <button
                 onClick={() => onSelectBooth('')}
-                className="mb-8 text-sm font-semibold text-wagle-muted"
+                className="mb-8 rounded-full border border-wagle-taupe px-5 py-2 text-sm font-semibold text-wagle-brown transition hover:bg-wagle-cream"
               >
                 ← 부스 목록으로
               </button>
               <span className="inline-flex h-[27px] min-w-[104px] items-center justify-center rounded-full bg-wagle-brown-dark px-4 text-xs font-bold text-white">
-                {booth[0]}
+                {booth[0].split('-')[1]}반
               </span>
               <h1 className="mt-5 text-4xl font-extrabold text-[#1f1a15] md:text-5xl">
                 {booth[1]}
