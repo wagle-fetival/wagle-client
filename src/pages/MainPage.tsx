@@ -100,28 +100,28 @@ function MainPage() {
   )
 
   return (
-    <div className="min-h-screen bg-wagle-paper text-wagle-brown pl-[148px]">
-      <aside className="fixed bottom-0 left-0 top-[76px] z-30 w-[148px] border-r border-wagle-line bg-[#fdfbf8] px-3.5 pt-14">
-        <div className="space-y-8 text-[11px] font-semibold text-wagle-brown">
+    <div className="min-h-screen bg-wagle-paper text-wagle-brown">
+      <aside className="fixed bottom-0 left-0 top-[115px] z-30 hidden w-[319px] border-r border-wagle-line bg-[#fdfbf8] px-[27px] pt-[92px] lg:block">
+        <div className="space-y-10 text-[20px] font-semibold text-wagle-brown">
           <div>
-            <p className="mb-3 text-[10px] font-extrabold text-wagle-muted">☷ 카테고리</p>
+            <p className="mb-4 text-[20px] font-extrabold text-wagle-muted">☷ 카테고리</p>
             <Link to="#dongbaek" className="mb-2 block hover:text-wagle-taupe">
               ⌖ 부스 보기
             </Link>
-            <div className="ml-4 space-y-2 text-[10px] text-wagle-muted">
+            <div className="ml-4 space-y-2 text-[18px] text-wagle-muted">
               <a href="#dongbaek">1학년</a>
               <a href="#dongbaek">2학년</a>
               <a
                 href="#dongbaek"
-                className="block rounded-full bg-wagle-taupe px-2 py-1 text-center text-white"
+                className="block rounded-full bg-wagle-taupe px-2 py-1 text-center text-[16px] text-white"
               >
                 부스 신청하기
               </a>
             </div>
           </div>
           <div>
-            <p className="mb-3 text-[10px] font-extrabold">♧ 공연</p>
-            <div className="ml-4 space-y-2 text-[10px] text-wagle-muted">
+            <p className="mb-3 text-[20px] font-extrabold">♧ 공연</p>
+            <div className="ml-4 space-y-2 text-[18px] text-wagle-muted">
               <a href="#devfest" className="block">
                 공연 정보
               </a>
@@ -131,23 +131,23 @@ function MainPage() {
             </div>
           </div>
           <div>
-            <a href="#ape" className="block text-xs font-extrabold">
+            <a href="#ape" className="block text-[20px] font-extrabold">
               ♕ 명예의 전당
             </a>
           </div>
           <div>
-            <a href="#home" className="block text-xs font-extrabold">
+            <a href="#home" className="block text-[20px] font-extrabold">
               ⓘ 안내
             </a>
           </div>
           <div>
-            <a href="#home" className="block text-xs font-extrabold">
+            <a href="#home" className="block text-[20px] font-extrabold">
               ▣ 실시간 채팅
             </a>
           </div>
         </div>
       </aside>
-      <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-wagle-line bg-wagle-paper/95 px-4 backdrop-blur md:h-[116px] md:px-[3%]">
+      <header className="sticky top-0 z-20 flex h-[115px] items-center justify-between border-b border-wagle-line bg-wagle-paper/95 px-4 backdrop-blur md:px-[3%]">
         <a href="#home" aria-label="와글 메인" className="flex w-[150px] items-center md:w-[240px]">
           <img src="/logo.png" alt="와글" className="h-auto w-full object-contain" />
         </a>
@@ -188,7 +188,7 @@ function MainPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
+      <main className="mx-auto max-w-[1440px] px-5 pb-28 lg:ml-[319px] lg:max-w-none lg:px-[115px]">
         {page === 'home' && <HomePage />}
         {(page === 'ape' || page === 'devfest') && (
           <FestivalPage
@@ -431,15 +431,17 @@ function DongbaekPage({
 }) {
   return (
     <>
-      <section className="relative my-7 flex h-[190px] items-center overflow-hidden rounded-[18px] bg-wagle-cream px-9 md:my-7 md:h-[220px]">
+      <section className="relative my-7 flex h-[190px] items-center overflow-hidden rounded-[18px] bg-wagle-cream px-9 md:my-7 md:h-[220px] md:px-[86px]">
         <div className="relative z-10">
           <span className="rounded-full bg-wagle-taupe px-3 py-1 text-[11px] font-bold text-white">
             소마고 축제
           </span>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-wagle-brown md:text-5xl">
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-wagle-brown md:text-[64px] md:leading-none">
             동백제
           </h1>
-          <p className="mt-1 text-sm font-medium text-wagle-muted">GSM 축제 - 학교 축제</p>
+          <p className="mt-2 text-sm font-medium text-wagle-muted md:text-2xl">
+            GSM 축제 - 학교 축제
+          </p>
         </div>
         <span
           aria-hidden="true"
@@ -470,13 +472,13 @@ function DongbaekPage({
           {booths.map(([tag, name, desc]) => (
             <article
               key={name}
-              className="min-h-[132px] rounded-xl border border-[#eee7df] bg-white px-5 py-4 shadow-[2px_3px_0_#d8d2ca]"
+              className="min-h-[132px] rounded-xl border border-[#eee7df] bg-white px-5 py-4 shadow-[2px_3px_0_#d8d2ca] md:min-h-[210px] md:rounded-[20px] md:px-8 md:py-8"
             >
-              <span className="rounded-full bg-wagle-brown-dark px-4 py-1 text-xs font-bold text-white">
+              <span className="inline-flex h-[27px] min-w-[104px] items-center justify-center rounded-full bg-wagle-brown-dark px-4 py-1 text-xs font-bold text-white">
                 {tag}
               </span>
-              <h2 className="mt-3 text-xl font-extrabold text-[#1f1a15]">{name}</h2>
-              <p className="mt-1 text-sm font-medium text-wagle-muted">{desc}</p>
+              <h2 className="mt-4 text-xl font-extrabold text-[#1f1a15] md:text-[32px]">{name}</h2>
+              <p className="mt-2 text-sm font-medium text-wagle-muted md:text-2xl">{desc}</p>
             </article>
           ))}
         </div>
