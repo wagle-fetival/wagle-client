@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 
-type Page = 'home' | 'devfest' | 'ape' | 'dongbaek' | 'mypage' | 'sports'
+import BottomNav from '../components/BottomNav'
+import Header from '../components/Header'
+import Hero from '../components/Hero'
+import type { Page } from '../types/page'
+
 type BoothView = 'booths' | 'register' | 'confirm'
 type Application = {
   team: string
@@ -12,13 +15,6 @@ type Application = {
   contact: string
   phone: string
 }
-
-const navItems: { id: Page; label: string }[] = [
-  { id: 'ape', label: 'Idea Festival' },
-  { id: 'devfest', label: 'DevFest' },
-  { id: 'dongbaek', label: '동백제' },
-  { id: 'sports', label: '체육대회' },
-]
 
 const devfestTeams = [
   ['Haribo', '홍보·기획팀'],
@@ -102,46 +98,7 @@ function MainPage() {
 
   return (
     <div className="min-h-screen bg-wagle-paper text-wagle-brown">
-      <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-wagle-line bg-wagle-paper/95 px-4 backdrop-blur md:h-[116px] md:px-[3%]">
-        <a href="#home" aria-label="와글 메인" className="flex w-[150px] items-center md:w-[240px]">
-          <img src="/logo.png" alt="와글" className="h-auto w-full object-contain" />
-        </a>
-        <nav
-          aria-label="축제 메뉴"
-          className="hidden flex-1 items-center justify-center gap-3 lg:flex xl:gap-10"
-        >
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`rounded-full px-4 py-3 text-base font-semibold transition xl:text-xl ${page === item.id ? 'bg-wagle-taupe text-white' : 'text-wagle-brown hover:bg-wagle-taupe/10'}`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        {/* shrink-0: 좁은 화면에서 글자 대신 로고가 줄어들게 함 */}
-        <div className="flex shrink-0 items-center gap-3">
-          {/* 휴대폰에서는 글자와 간격을 작게, md(768px) 이상은 기존 크기 */}
-          <div className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap md:gap-2 md:text-sm">
-            {/* 로그인·회원가입은 별도 페이지라서 Link로 이동 */}
-            <Link to="/login" className="text-wagle-brown hover:text-wagle-taupe">
-              로그인
-            </Link>
-            <span className="text-wagle-line">|</span>
-            <Link to="/signup" className="text-wagle-taupe hover:text-wagle-brown">
-              회원가입
-            </Link>
-          </div>
-          <a
-            href="#mypage"
-            aria-label="마이페이지"
-            className="grid size-11 place-items-center rounded-full bg-[#f0e5d9] text-2xl md:size-14"
-          >
-            👤
-          </a>
-        </div>
-      </header>
+      <Header active={page} />
 
       <main className="mx-auto max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
         {page === 'home' && <HomePage />}
@@ -192,59 +149,8 @@ function MainPage() {
         )}
       </main>
 
-      <nav
-        aria-label="빠른 메뉴"
-        className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-wagle-line bg-white px-1 pb-[max(10px,env(safe-area-inset-bottom))] pt-3 text-xs font-semibold lg:hidden"
-      >
-        {(
-          [
-            ['home', '홈'],
-            ['devfest', 'DevFest'],
-            ['ape', '아페'],
-            ['dongbaek', '동백제'],
-            ['mypage', 'MY'],
-          ] as [Page, string][]
-        ).map(([id, label]) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            className={page === id ? 'text-wagle-taupe' : 'text-wagle-brown'}
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
+      <BottomNav active={page} />
     </div>
-  )
-}
-
-function Hero({
-  title,
-  subtitle,
-  tag = '소마고 축제',
-}: {
-  title: string
-  subtitle: string
-  tag?: string
-}) {
-  return (
-    <section className="relative isolate my-7 flex h-[190px] items-center overflow-hidden rounded-[22px] bg-wagle-cream px-6 md:my-[66px] md:h-[220px] md:px-[6%]">
-      <span
-        aria-hidden="true"
-        className="absolute -right-4 top-2 -z-10 rotate-[-18deg] text-[145px] opacity-60 md:right-[7%] md:-top-11 md:text-[245px]"
-      >
-        🧇
-      </span>
-      <div>
-        <span className="rounded-full bg-wagle-taupe px-4 py-2 text-sm font-bold text-white">
-          {tag}
-        </span>
-        <h1 className="mt-4 text-4xl font-bold leading-tight text-[#775528] md:text-6xl">
-          {title}
-        </h1>
-        <p className="mt-1 text-sm text-wagle-muted md:text-lg">{subtitle}</p>
-      </div>
-    </section>
   )
 }
 

@@ -38,6 +38,12 @@
   --color-wagle-muted: #988060;
   --color-wagle-line: #ddc8ba;
   --color-wagle-gold: #ffd081;
+  /* 배너 큰 제목 */
+  --color-wagle-title: #775528;
+  /* 공연 장르 배경 */
+  --color-wagle-butter: #f4e5bc;
+  /* 공연 팀 이름 */
+  --color-wagle-clay: #9d7762;
 
   /* 글꼴, 그림자 (develop에서 추가) */
   --font-display: 'Fredoka', 'Inter', sans-serif;
