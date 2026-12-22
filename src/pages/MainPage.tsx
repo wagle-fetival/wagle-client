@@ -144,6 +144,7 @@ function MainPage() {
                 <button
                   onClick={() => {
                     setGrade('1')
+                    setBoothView('booths')
                     window.location.hash = '#dongbaek'
                   }}
                   className={`block w-full rounded-full px-3 py-1 text-left ${page === 'dongbaek' && grade === '1' ? 'bg-wagle-taupe text-white' : ''}`}
@@ -153,6 +154,7 @@ function MainPage() {
                 <button
                   onClick={() => {
                     setGrade('2')
+                    setBoothView('booths')
                     window.location.hash = '#dongbaek'
                   }}
                   className={`block w-full rounded-full px-3 py-1 text-left ${page === 'dongbaek' && grade === '2' ? 'bg-wagle-taupe text-white' : ''}`}
@@ -162,6 +164,7 @@ function MainPage() {
                 <button
                   onClick={() => {
                     setGrade('3')
+                    setBoothView('booths')
                     window.location.hash = '#dongbaek'
                   }}
                   className={`block w-full rounded-full px-3 py-1 text-left ${page === 'dongbaek' && grade === '3' ? 'bg-wagle-taupe text-white' : ''}`}
@@ -170,7 +173,7 @@ function MainPage() {
                 </button>
                 <a
                   href="#dongbaek/register"
-                  className={`block rounded-full px-2 py-1 text-center text-[16px] ${boothView === 'register' ? 'bg-wagle-taupe text-white' : 'text-wagle-muted'}`}
+                  className={`block rounded-full px-2 py-1 text-center text-[16px] ${page === 'dongbaek' && boothView === 'register' ? 'bg-wagle-taupe text-white' : 'text-wagle-muted'}`}
                 >
                   부스 신청하기
                 </a>
