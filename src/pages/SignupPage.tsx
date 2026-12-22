@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../apis/client'
 import { sendEmailCode, verifyEmailCode } from '../apis/email'
+import { signup } from '../apis/user'
 import AuthLayout from '../components/AuthLayout'
 import Input from '../components/Input'
 
@@ -13,11 +14,15 @@ type SignupErrors = {
   code?: string
   password?: string
   passwordConfirm?: string
+  form?: string // 가입하기 버튼 아래에 보여줄 에러
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const EMAIL_DOMAIN = '@gsm.hs.kr' // 이 도메인만 가입 가능
 const DOMAIN_ERROR = 'gsm.hs.kr 이메일만 사용할 수 있어요'
+
+// 8자 이상 + 영문, 숫자, 특수문자 각 1개 이상
+const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/
 
 // 서버 에러 code → 화면 문구 (인증번호 요청)
 const SEND_ERRORS: Record<string, string> = {
@@ -36,7 +41,20 @@ const VERIFY_ERRORS: Record<string, string> = {
 const findMessage = (error: unknown, messages: Record<string, string>, fallback: string) =>
   (error instanceof ApiError && messages[error.code]) || fallback
 
+// 가입 실패 → 어느 자리에 어떤 문구를 보여줄지 정하기
+const toSignupErrors = (error: unknown): SignupErrors => {
+  if (error instanceof ApiError) {
+    if (error.code === 'EMAIL_DUPLICATED') return { email: '이미 가입된 이메일이에요' }
+    if (error.code === 'EMAIL_NOT_VERIFIED') return { code: '이메일 인증을 완료해주세요' }
+    if (error.code === 'INVALID_PASSWORD_FORMAT') return { password: error.message }
+    if (error.code === 'EMAIL_DOMAIN_NOT_ALLOWED')
+      return { email: 'gsm.hs.kr 이메일만 가입할 수 있어요' }
+  }
+  return { form: '잠시 후 다시 시도해주세요' }
+}
+
 function SignupPage() {
+  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
@@ -44,12 +62,15 @@ function SignupPage() {
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [isCodeSent, setIsCodeSent] = useState(false)
   const [isCodeVerified, setIsCodeVerified] = useState(false)
-  const [isLoading, setIsLoading] = useState(false) // 서버 응답을 기다리는 중인지
+  const [isLoading, setIsLoading] = useState(false) // 인증 요청·확인 응답을 기다리는 중인지
+  const [isSubmitting, setIsSubmitting] = useState(false) // 가입 응답을 기다리는 중인지
   const [errors, setErrors] = useState<SignupErrors>({})
 
-  // 특정 칸의 에러 하나만 지우기
+  const isBusy = isLoading || isSubmitting // 어떤 요청이든 진행 중이면 true
+
+  // 특정 칸의 에러와 가입하기 버튼 아래 에러 지우기
   const clearError = (field: keyof SignupErrors) => {
-    setErrors((prev) => ({ ...prev, [field]: undefined }))
+    setErrors((prev) => ({ ...prev, [field]: undefined, form: undefined }))
   }
 
   // 이메일 검사: 문제 있으면 에러 문구, 없으면 undefined
@@ -118,6 +139,8 @@ function SignupPage() {
       else newErrors.email ??= message
     }
     if (!password) newErrors.password = '비밀번호를 입력해주세요'
+    else if (!PASSWORD_REGEX.test(password))
+      newErrors.password = '비밀번호는 8자 이상, 영문·숫자·특수문자를 포함해야 해요'
     if (password !== passwordConfirm) newErrors.passwordConfirm = '비밀번호가 달라요'
 
     setErrors(newErrors)
@@ -125,12 +148,23 @@ function SignupPage() {
   }
 
   // 가입하기 버튼
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!validate()) return
 
-    // TODO: 백엔드 API 나오면 회원가입 요청 후 로그인 페이지로 이동
-    console.log('회원가입 시도', { name, email, password })
+    setIsSubmitting(true)
+    try {
+      await signup(name, email, password)
+      // 로그인으로 이동 (replace: 뒤로가기를 눌러도 가입 화면으로 돌아오지 않게 함)
+      navigate('/login', { replace: true })
+    } catch (error) {
+      const newErrors = toSignupErrors(error)
+      setErrors(newErrors)
+      // 서버가 인증이 안 됐다고 하면, 다시 인증할 수 있게 버튼과 칸을 풀어줌
+      if (newErrors.code) setIsCodeVerified(false)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -141,6 +175,7 @@ function SignupPage() {
           label="이름"
           placeholder="홍길동"
           value={name}
+          readOnly={isSubmitting}
           error={errors.name}
           onChange={(e) => {
             setName(e.target.value)
@@ -153,7 +188,7 @@ function SignupPage() {
           type="email"
           placeholder="wagle@gsm.hs.kr"
           value={email}
-          readOnly={isLoading} // 응답을 기다리는 동안 이메일이 바뀌지 않게 함
+          readOnly={isBusy} // 응답을 기다리는 동안 이메일이 바뀌지 않게 함
           error={errors.email}
           onChange={(e) => {
             setEmail(e.target.value)
@@ -168,7 +203,7 @@ function SignupPage() {
             <button
               type="button"
               onClick={handleRequestCode}
-              disabled={isLoading || isCodeVerified}
+              disabled={isBusy || isCodeVerified}
               className="shrink-0 rounded-full bg-chestnut px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               인증 요청
@@ -186,7 +221,7 @@ function SignupPage() {
               maxLength={6}
               placeholder="6자리 코드"
               value={code}
-              readOnly={isLoading || isCodeVerified}
+              readOnly={isBusy || isCodeVerified}
               error={errors.code}
               onChange={(e) => {
                 setCode(e.target.value.replace(/\D/g, '')) // 숫자만 남김
@@ -198,7 +233,7 @@ function SignupPage() {
                 <button
                   type="button"
                   onClick={handleVerifyCode}
-                  disabled={isLoading || isCodeVerified}
+                  disabled={isBusy || isCodeVerified}
                   className="shrink-0 rounded-full bg-latte px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
                 >
                   확인
@@ -222,6 +257,7 @@ function SignupPage() {
           type="password"
           placeholder="••••••"
           value={password}
+          readOnly={isSubmitting}
           error={errors.password}
           onChange={(e) => {
             setPassword(e.target.value)
@@ -234,6 +270,7 @@ function SignupPage() {
           type="password"
           placeholder="••••••"
           value={passwordConfirm}
+          readOnly={isSubmitting}
           error={errors.passwordConfirm}
           onChange={(e) => {
             setPasswordConfirm(e.target.value)
@@ -241,13 +278,17 @@ function SignupPage() {
           }}
         />
 
-        {/* 가입하기 버튼: brown-dark → cocoa */}
+        {/* 가입하기 버튼: 요청 중에는 눌리지 않게 막음 */}
         <button
           type="submit"
-          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow"
+          disabled={isBusy}
+          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow disabled:opacity-50"
         >
-          가입하기
+          {isSubmitting ? '가입 중...' : '가입하기'}
         </button>
+
+        {/* 가입하기 버튼 아래 에러 문구 */}
+        {errors.form && <p className="text-center text-xs text-error">! {errors.form}</p>}
       </form>
 
       {/* 로그인 링크: 로그인 페이지와 같은 스타일 */}
