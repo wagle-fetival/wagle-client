@@ -5,6 +5,6 @@ export type Performance = {
   performer: string // 팀 이름 (예: 가영이와 아이들)
   startTime: string // 시작 시간 (날짜와 시간이 함께 들어 있는 글자)
   endTime: string // 끝나는 시간
-  // TODO: 백엔드 API에 장르가 추가되면 필드 이름을 맞추고 ?를 지우기
-  genre?: string // 장르 (예: 보컬, 댄스, 밴드). ?는 값이 없을 수도 있다는 뜻
+  genre: string | null // 장르 (예: 밴드, 댄스). 없으면 null
+  locationName: string | null // 공연 장소 이름 (예: 금봉관 강당). 없으면 null
 }

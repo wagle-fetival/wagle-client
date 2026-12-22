@@ -2,9 +2,9 @@ import { usePerformances } from '../hooks/usePerformances'
 import { isToday } from '../utils/date'
 import PerformanceList from './PerformanceList'
 
-// 오늘의 공연: 불러오는 중 / 에러 / 빈 목록 / 공연 목록 중 하나를 보여줌
+// 오늘의 공연: 불러오는 중 / 에러 / 축제 없음 / 빈 목록 / 공연 목록 중 하나를 보여줌
 function TodayPerformances() {
-  const { state, retry } = usePerformances()
+  const { state, retry } = usePerformances('동백제')
 
   // 1. 불러오는 중: 회색 줄 3개가 깜빡임 (animate-pulse)
   if (state.status === 'loading') {
@@ -37,13 +37,17 @@ function TodayPerformances() {
     )
   }
 
-  // TODO: 동백제의 festivalId를 알게 되면 동백제 공연만 고르기 (지금은 모든 축제의 공연이 나옴)
+  // 3. 동백제가 서버에 아직 없음
+  if (state.status === 'noFestival') {
+    return <p className="py-12 text-center text-wagle-muted">공연 정보가 아직 없어요.</p>
+  }
+
   // 오늘 공연만 골라서(filter) 시작 시간이 빠른 순서로 정렬(sort)
   const todayPerformances = state.performances
     .filter((performance) => isToday(performance.startTime))
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
 
-  // 3. 보여줄 공연이 없음: 전체가 비었는지, 오늘만 없는지에 따라 문구가 다름
+  // 4. 보여줄 공연이 없음: 전체가 비었는지, 오늘만 없는지에 따라 문구가 다름
   if (todayPerformances.length === 0) {
     return (
       <p className="py-12 text-center text-wagle-muted">
@@ -54,7 +58,7 @@ function TodayPerformances() {
     )
   }
 
-  // 4. 성공
+  // 5. 성공
   return <PerformanceList performances={todayPerformances} />
 }
 
