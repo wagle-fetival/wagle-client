@@ -258,7 +258,9 @@ function MainPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-5 pb-28 lg:ml-[279px] lg:max-w-none lg:px-[115px]">
+      <main
+        className={`mx-auto max-w-[1440px] px-5 pb-28 lg:max-w-none lg:px-[115px] ${page === 'home' ? '' : 'lg:ml-[279px]'}`}
+      >
         {page === 'home' && <HomePage />}
         {(page === 'ape' || page === 'devfest') && (
           <FestivalPage
