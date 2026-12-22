@@ -1,11 +1,12 @@
 import FestivalLayout from '../components/FestivalLayout'
+import FestivalSidebar from '../components/FestivalSidebar'
 import Hero from '../components/Hero'
 import TodayPerformances from '../components/TodayPerformances'
 
 // 동백제 공연정보 페이지
 function PerformancesPage() {
   return (
-    <FestivalLayout active="performances">
+    <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active="performances" />}>
       <Hero title="공연정보" subtitle="GSM 축제 - 학교 축제" />
 
       {/* md:-mt-9: 배너 아래 여백을 디자인처럼 좁게 줄임 */}
