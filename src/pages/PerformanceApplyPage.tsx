@@ -1,7 +1,15 @@
+import BottomNav from '../components/BottomNav'
+import FestivalSidebar from '../components/FestivalSidebar'
+import Header from '../components/Header'
+
 function PerformanceApplyPage() {
   const fields = ['팀 이름', '대표자', '연락처', '공연 유형', '희망 시간', '공연 인원']
   return (
-    <main className="mx-auto max-w-6xl px-6 py-12 text-wagle-brown">
+    <div className="flex min-h-screen flex-col bg-wagle-paper text-wagle-brown">
+      <Header active="dongbaek" />
+      <div className="flex flex-1">
+        <FestivalSidebar />
+        <main className="mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-[5%] py-12 pb-28 lg:px-14">
       <section className="rounded-[20px] bg-wagle-cream px-10 py-8">
         <span className="rounded-full bg-wagle-taupe px-3 py-2 text-sm font-bold text-white">
           소마고 축제
@@ -49,7 +57,10 @@ function PerformanceApplyPage() {
           </ol>
         </aside>
       </div>
-    </main>
+        </main>
+      </div>
+      <BottomNav active="dongbaek" />
+    </div>
   )
 }
 
