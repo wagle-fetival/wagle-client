@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 // 축제 사이드바들이 같이 쓰는 부품 모음 (동백제, 체육대회)
+// isDark: 하위 메뉴 글자를 진한 갈색으로 (체육대회 디자인). 안 적으면 연한 갈색 (동백제 디자인)
+// icon: 메뉴 이름 앞 그림 (체육대회 디자인). 안 적으면 그림 없음
 
 type SidebarFrameProps = {
   label: string // 화면 읽기 프로그램에 알려줄 메뉴 이름 (예: 동백제 메뉴)
@@ -20,40 +22,72 @@ export function SidebarFrame({ label, children }: SidebarFrameProps) {
   )
 }
 
+// 메뉴 이름: 그림이 있으면 그림 + 이름, 없으면 이름만
+function MenuLabel({ icon, label }: { icon?: ReactNode; label: string }) {
+  if (!icon) return label
+  return (
+    <span className="flex items-center gap-2">
+      {icon}
+      {label}
+    </span>
+  )
+}
+
+type SubLinkProps = {
+  to: string
+  label: string
+  isActive: boolean
+  isDark?: boolean
+}
+
 // 하위 메뉴 링크: 지금 메뉴면 갈색 배경 + 흰 글자
-export function SubLink({ to, label, isActive }: { to: string; label: string; isActive: boolean }) {
+export function SubLink({ to, label, isActive, isDark = false }: SubLinkProps) {
+  const idleColor = isDark ? 'text-wagle-brown' : 'text-wagle-fawn'
   return (
     <Link
       to={to}
       // aria-current: 화면을 읽어주는 프로그램에 "지금 이 페이지"라고 알려줌
       aria-current={isActive ? 'page' : undefined}
-      className={`block rounded-full px-3 py-1 ${isActive ? 'bg-wagle-taupe text-white' : 'text-wagle-fawn hover:text-wagle-taupe'}`}
+      className={`block rounded-full px-3 py-1 ${isActive ? 'bg-wagle-taupe text-white' : `${idleColor} hover:text-wagle-taupe`}`}
     >
       {label}
     </Link>
   )
 }
 
+type ComingSoonProps = {
+  label: string
+  isSub?: boolean // 하위 메뉴인지
+  isDark?: boolean
+  icon?: ReactNode
+}
+
 // 아직 페이지가 없는 메뉴: 흐리게 자리만 보여주고 눌리지 않음
 // TODO: 팀원이 페이지를 만들면 Link로 바꾸기
-export function ComingSoon({ label, isSub = false }: { label: string; isSub?: boolean }) {
+export function ComingSoon({ label, isSub = false, isDark = false, icon }: ComingSoonProps) {
   return (
     <span
       aria-disabled="true"
-      className={`block px-3 py-1 opacity-50 ${isSub ? 'text-wagle-fawn' : ''}`}
+      className={`block px-3 py-1 opacity-50 ${isSub && !isDark ? 'text-wagle-fawn' : ''}`}
     >
-      {label}
+      <MenuLabel icon={icon} label={label} />
     </span>
   )
 }
 
+type MenuGroupProps = {
+  title: string
+  icon?: ReactNode
+  children: ReactNode
+}
+
 // 눌러서 접고 펼 수 있는 메뉴 묶음 (details: 브라우저 기본 접기 기능, open: 처음엔 펼쳐 둠)
-export function MenuGroup({ title, children }: { title: string; children: ReactNode }) {
+export function MenuGroup({ title, icon, children }: MenuGroupProps) {
   return (
     <details open className="group">
       {/* list-none, marker 숨김: 브라우저 기본 ▶ 표시를 지우고 직접 만든 ▾를 씀 */}
       <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-1 [&::-webkit-details-marker]:hidden">
-        {title}
+        <MenuLabel icon={icon} label={title} />
         {/* group-open: 펼쳐졌을 때 화살표를 뒤집음 */}
         <span aria-hidden="true" className="text-xs transition group-open:rotate-180">
           ▾
