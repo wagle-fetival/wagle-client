@@ -1,21 +1,36 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
+import { ApiError } from '../apis/client'
+import { login } from '../apis/user'
 import AuthLayout from '../components/AuthLayout'
 import Input from '../components/Input'
 
 type LoginErrors = {
   email?: string
   password?: string
+  form?: string // 로그인 버튼 아래에 보여줄 에러
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_DOMAIN = '@gsm.hs.kr' // 이 도메인만 사용 가능
+
+// 로그인 실패 → 어느 자리에 어떤 문구를 보여줄지 정하기
+const toLoginErrors = (error: unknown): LoginErrors => {
+  const code = error instanceof ApiError ? error.code : 'UNKNOWN'
+
+  if (code === 'EMAIL_NOT_FOUND') return { form: '계정이 존재하지 않아요' }
+  if (code === 'PASSWORD_MISMATCH') return { password: '비밀번호가 틀렸어요' }
+  return { form: '잠시 후 다시 시도해주세요' }
+}
 
 function LoginPage() {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<LoginErrors>({})
+  const [isLoading, setIsLoading] = useState(false) // 로그인 응답을 기다리는 중인지
 
   // 입력값 검사: 문제 없으면 true
   const validate = () => {
@@ -23,6 +38,8 @@ function LoginPage() {
 
     if (!email) newErrors.email = '이메일을 입력해주세요'
     else if (!EMAIL_REGEX.test(email)) newErrors.email = '올바르지 않은 이메일이에요'
+    else if (!email.toLowerCase().endsWith(EMAIL_DOMAIN))
+      newErrors.email = 'gsm.hs.kr 이메일만 사용할 수 있어요'
 
     if (!password) newErrors.password = '비밀번호를 입력해주세요'
 
@@ -30,12 +47,20 @@ function LoginPage() {
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!validate()) return
 
-    // TODO: 백엔드 API 나오면 여기서 로그인 요청
-    console.log('로그인 시도', { email, password })
+    setIsLoading(true)
+    try {
+      await login(email, password)
+      // 메인으로 이동 (replace: 뒤로가기를 눌러도 로그인 화면으로 돌아오지 않게 함)
+      navigate('/', { replace: true })
+    } catch (error) {
+      setErrors(toLoginErrors(error))
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -45,12 +70,13 @@ function LoginPage() {
           id="email"
           label="이메일"
           type="email"
-          placeholder="wagle@example.com"
+          placeholder="wagle@gsm.hs.kr"
           value={email}
+          readOnly={isLoading}
           error={errors.email}
           onChange={(e) => {
             setEmail(e.target.value)
-            setErrors((prev) => ({ ...prev, email: undefined }))
+            setErrors((prev) => ({ ...prev, email: undefined, form: undefined }))
           }}
         />
         <Input
@@ -59,20 +85,25 @@ function LoginPage() {
           type="password"
           placeholder="••••••"
           value={password}
+          readOnly={isLoading}
           error={errors.password}
           onChange={(e) => {
             setPassword(e.target.value)
-            setErrors((prev) => ({ ...prev, password: undefined }))
+            setErrors((prev) => ({ ...prev, password: undefined, form: undefined }))
           }}
         />
 
-        {/* 로그인 버튼: brown-dark → cocoa */}
+        {/* 로그인 버튼: 요청 중에는 눌리지 않게 막음 */}
         <button
           type="submit"
-          className="mt-2 h-11 w-full rounded-xl bg-cocoa text-sm font-bold text-white shadow-sm transition hover:bg-chestnut focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-latte/30"
+          disabled={isLoading}
+          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow disabled:opacity-50"
         >
-          로그인 하기
+          {isLoading ? '로그인 중...' : '로그인 하기'}
         </button>
+
+        {/* 로그인 버튼 아래 에러 문구 */}
+        {errors.form && <p className="text-center text-xs text-error">! {errors.form}</p>}
       </form>
 
       {/* 구분선: 연한 갈색으로 */}

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
+import { ApiError } from '../apis/client'
+import { sendEmailCode, verifyEmailCode } from '../apis/email'
 import AuthLayout from '../components/AuthLayout'
 import Input from '../components/Input'
 
@@ -14,6 +16,25 @@ type SignupErrors = {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_DOMAIN = '@gsm.hs.kr' // 이 도메인만 가입 가능
+const DOMAIN_ERROR = 'gsm.hs.kr 이메일만 사용할 수 있어요'
+
+// 서버 에러 code → 화면 문구 (인증번호 요청)
+const SEND_ERRORS: Record<string, string> = {
+  EMAIL_DUPLICATED: '이미 가입된 이메일이에요',
+  EMAIL_DOMAIN_NOT_ALLOWED: DOMAIN_ERROR,
+}
+
+// 서버 에러 code → 화면 문구 (인증번호 확인)
+const VERIFY_ERRORS: Record<string, string> = {
+  VERIFICATION_CODE_MISMATCH: '인증번호가 달라요',
+  VERIFICATION_CODE_EXPIRED: '인증번호가 만료됐어요. 다시 요청해주세요',
+  VERIFICATION_NOT_FOUND: '인증 요청을 다시 해주세요',
+}
+
+// 에러에 맞는 문구 찾기. 목록에 없거나 서버에 연결이 안 되면 기본 문구 사용
+const findMessage = (error: unknown, messages: Record<string, string>, fallback: string) =>
+  (error instanceof ApiError && messages[error.code]) || fallback
 
 function SignupPage() {
   const [name, setName] = useState('')
@@ -23,6 +44,7 @@ function SignupPage() {
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [isCodeSent, setIsCodeSent] = useState(false)
   const [isCodeVerified, setIsCodeVerified] = useState(false)
+  const [isLoading, setIsLoading] = useState(false) // 서버 응답을 기다리는 중인지
   const [errors, setErrors] = useState<SignupErrors>({})
 
   // 특정 칸의 에러 하나만 지우기
@@ -34,40 +56,53 @@ function SignupPage() {
   const checkEmail = () => {
     if (!email) return '이메일을 입력해주세요'
     if (!EMAIL_REGEX.test(email)) return '올바르지 않은 이메일이에요'
+    if (!email.toLowerCase().endsWith(EMAIL_DOMAIN)) return DOMAIN_ERROR
     return undefined
   }
 
   // 인증 요청 버튼
-  const handleRequestCode = () => {
+  const handleRequestCode = async () => {
     const emailError = checkEmail()
     if (emailError) {
       setErrors((prev) => ({ ...prev, email: emailError }))
       return
     }
 
-    // TODO: 백엔드 API 나오면 인증 메일 요청
-    console.log('인증 요청', email)
-    setIsCodeVerified(false)
-    setCode('')
-    clearError('code')
-    setIsCodeSent(true)
+    setIsLoading(true)
+    try {
+      await sendEmailCode(email)
+      // 성공했을 때만 인증번호 칸을 보여줌
+      setIsCodeSent(true)
+      setIsCodeVerified(false)
+      setCode('')
+      clearError('email')
+      clearError('code')
+    } catch (error) {
+      const message = findMessage(error, SEND_ERRORS, '인증 요청에 실패했어요')
+      setErrors((prev) => ({ ...prev, email: message }))
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   // 인증번호 확인 버튼
-  const handleVerifyCode = () => {
+  const handleVerifyCode = async () => {
     if (code.length !== 6) {
       setErrors((prev) => ({ ...prev, code: '인증번호 6자리를 입력해주세요' }))
       return
     }
 
-    // TODO: 백엔드 API 나오면 인증번호 확인 요청
-    console.log('인증번호 확인', code)
-    // 인증 API가 연결되면 성공 응답을 받은 경우에만 true로 설정합니다.
-    setIsCodeVerified(false)
-    setErrors((prev) => ({
-      ...prev,
-      code: '인증 기능을 사용할 수 없습니다. 잠시 후 다시 시도해주세요.',
-    }))
+    setIsLoading(true)
+    try {
+      await verifyEmailCode(email, code)
+      setIsCodeVerified(true)
+      clearError('code')
+    } catch (error) {
+      const message = findMessage(error, VERIFY_ERRORS, '인증번호 확인에 실패했어요')
+      setErrors((prev) => ({ ...prev, code: message }))
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   // 가입하기 전 전체 검사
@@ -76,8 +111,11 @@ function SignupPage() {
 
     if (!name) newErrors.name = '이름을 입력해주세요'
     newErrors.email = checkEmail()
-    if (!isCodeSent || !isCodeVerified) {
-      newErrors.code = '이메일 인증을 완료해주세요'
+    if (!isCodeVerified) {
+      const message = '이메일 인증을 완료해주세요'
+      // 인증번호 칸이 아직 없으면 이메일 칸 아래에 보여줌
+      if (isCodeSent) newErrors.code = message
+      else newErrors.email ??= message
     }
     if (!password) newErrors.password = '비밀번호를 입력해주세요'
     if (password !== passwordConfirm) newErrors.passwordConfirm = '비밀번호가 달라요'
@@ -113,8 +151,9 @@ function SignupPage() {
           id="email"
           label="이메일"
           type="email"
-          placeholder="wagle@example.com"
+          placeholder="wagle@gsm.hs.kr"
           value={email}
+          readOnly={isLoading} // 응답을 기다리는 동안 이메일이 바뀌지 않게 함
           error={errors.email}
           onChange={(e) => {
             setEmail(e.target.value)
@@ -129,7 +168,8 @@ function SignupPage() {
             <button
               type="button"
               onClick={handleRequestCode}
-              className="h-10 shrink-0 rounded-xl bg-chestnut px-4 text-xs font-bold text-white transition hover:bg-cocoa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-latte"
+              disabled={isLoading || isCodeVerified}
+              className="shrink-0 rounded-full bg-chestnut px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               인증 요청
             </button>
@@ -146,6 +186,7 @@ function SignupPage() {
               maxLength={6}
               placeholder="6자리 코드"
               value={code}
+              readOnly={isLoading || isCodeVerified}
               error={errors.code}
               onChange={(e) => {
                 setCode(e.target.value.replace(/\D/g, '')) // 숫자만 남김
@@ -157,7 +198,8 @@ function SignupPage() {
                 <button
                   type="button"
                   onClick={handleVerifyCode}
-                  className="h-10 shrink-0 rounded-xl bg-latte px-5 text-xs font-bold text-white transition hover:bg-cocoa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-latte"
+                  disabled={isLoading || isCodeVerified}
+                  className="shrink-0 rounded-full bg-latte px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
                 >
                   확인
                 </button>
@@ -166,7 +208,9 @@ function SignupPage() {
             {/* 안내 문구: brown → caramel */}
             {!errors.code && (
               <p className="text-center text-xs text-caramel">
-                메일로 받은 인증번호를 입력해주세요
+                {isCodeVerified
+                  ? '이메일 인증이 완료됐어요'
+                  : '메일로 받은 인증번호를 입력해주세요'}
               </p>
             )}
           </div>
@@ -200,7 +244,7 @@ function SignupPage() {
         {/* 가입하기 버튼: brown-dark → cocoa */}
         <button
           type="submit"
-          className="mt-2 h-11 w-full rounded-xl bg-cocoa text-sm font-bold text-white shadow-sm transition hover:bg-chestnut focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-latte/30"
+          className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow"
         >
           가입하기
         </button>
