@@ -1,8 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-type Page = 'home' | 'devfest' | 'ape' | 'dongbaek' | 'mypage' | 'sports' | 'chat'
-type BoothView = 'booths' | 'register' | 'confirm'
+type Page =
+  | 'home'
+  | 'devfest'
+  | 'ape'
+  | 'dongbaek'
+  | 'mypage'
+  | 'sports'
+  | 'chat'
+  | 'performances'
+  | 'performance-register'
+type BoothView = 'booths' | 'register' | 'confirm' | 'performances' | 'performance-register'
 type Application = {
   team: string
   boothName: string
@@ -55,7 +64,17 @@ const booths = [
 
 function pageFromHash(): Page {
   const key = window.location.hash.replace('#', '').split('/')[0] as Page
-  return ['home', 'devfest', 'ape', 'dongbaek', 'mypage', 'sports', 'chat'].includes(key)
+  return [
+    'home',
+    'devfest',
+    'ape',
+    'dongbaek',
+    'mypage',
+    'sports',
+    'chat',
+    'performances',
+    'performance-register',
+  ].includes(key)
     ? key
     : 'home'
 }
@@ -78,7 +97,13 @@ function MainPage() {
   const [grade, setGrade] = useState<'all' | '1' | '2' | '3'>('all')
 
   useEffect(() => {
-    const sync = () => setPage(pageFromHash())
+    const sync = () => {
+      setPage(pageFromHash())
+      const target = window.location.hash.split('/')[1]
+      if (target === 'register') setBoothView('register')
+      else if (target === 'performances') setBoothView('performances')
+      else if (target === 'performance-register') setBoothView('performance-register')
+    }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
@@ -118,7 +143,7 @@ function MainPage() {
                     setGrade('1')
                     window.location.hash = '#dongbaek'
                   }}
-                  className="block text-left"
+                  className={`block w-full rounded-full px-3 py-1 text-left ${page === 'dongbaek' && grade === '1' ? 'bg-wagle-taupe text-white' : ''}`}
                 >
                   1학년
                 </button>
@@ -127,7 +152,7 @@ function MainPage() {
                     setGrade('2')
                     window.location.hash = '#dongbaek'
                   }}
-                  className="block text-left"
+                  className={`block w-full rounded-full px-3 py-1 text-left ${page === 'dongbaek' && grade === '2' ? 'bg-wagle-taupe text-white' : ''}`}
                 >
                   2학년
                 </button>
@@ -136,13 +161,13 @@ function MainPage() {
                     setGrade('3')
                     window.location.hash = '#dongbaek'
                   }}
-                  className="block text-left"
+                  className={`block w-full rounded-full px-3 py-1 text-left ${page === 'dongbaek' && grade === '3' ? 'bg-wagle-taupe text-white' : ''}`}
                 >
                   3학년
                 </button>
                 <a
-                  href="#dongbaek"
-                  className="block rounded-full bg-wagle-taupe px-2 py-1 text-center text-[16px] text-white"
+                  href="#dongbaek/register"
+                  className={`block rounded-full px-2 py-1 text-center text-[16px] ${boothView === 'register' ? 'bg-wagle-taupe text-white' : 'text-wagle-muted'}`}
                 >
                   부스 신청하기
                 </a>
@@ -151,10 +176,16 @@ function MainPage() {
             <div>
               <p className="mb-3 text-[20px] font-extrabold">♧ 공연</p>
               <div className="ml-4 space-y-2 text-[18px] text-wagle-muted">
-                <a href="#devfest" className="block">
+                <a
+                  href="#performances"
+                  className={`block rounded-full px-3 py-1 ${page === 'performances' ? 'bg-wagle-taupe text-white' : ''}`}
+                >
                   공연 정보
                 </a>
-                <a href="#devfest" className="block">
+                <a
+                  href="#performance-register"
+                  className={`block rounded-full px-3 py-1 ${page === 'performance-register' ? 'bg-wagle-taupe text-white' : ''}`}
+                >
                   공연 신청하기
                 </a>
               </div>
@@ -527,9 +558,27 @@ function DongbaekPage({
                 <p className="mt-2 text-sm font-medium text-wagle-muted md:text-2xl">{desc}</p>
               </article>
             ))}
+          {booths.filter(([tag]) => grade === 'all' || tag.startsWith(`${grade}-`)).length ===
+            0 && (
+            <p className="col-span-full rounded-2xl bg-white p-10 text-center text-lg text-wagle-muted">
+              부스가 등록되어 있지 않아요
+            </p>
+          )}
         </div>
       )}
       {view === 'register' && <BoothForm onSubmit={onSubmit} />}
+      {view === 'performances' && (
+        <section className="rounded-3xl bg-white p-8 shadow-card">
+          <h1 className="text-3xl font-extrabold">공연 정보</h1>
+          <p className="mt-4 text-wagle-muted">동백제 공연 일정과 참가 팀을 확인할 수 있습니다.</p>
+        </section>
+      )}
+      {view === 'performance-register' && (
+        <section className="rounded-3xl bg-white p-8 shadow-card">
+          <h1 className="text-3xl font-extrabold">공연 신청하기</h1>
+          <p className="mt-4 text-wagle-muted">공연 신청 페이지를 준비 중입니다.</p>
+        </section>
+      )}
       {view === 'confirm' && (
         <ApplicationConfirmation
           application={application}
