@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-type Page = 'home' | 'devfest' | 'ape' | 'dongbaek' | 'mypage' | 'sports'
+type Page = 'home' | 'devfest' | 'ape' | 'dongbaek' | 'mypage' | 'sports' | 'chat'
 type BoothView = 'booths' | 'register' | 'confirm'
 type Application = {
   team: string
@@ -55,7 +55,9 @@ const booths = [
 
 function pageFromHash(): Page {
   const key = window.location.hash.replace('#', '').split('/')[0] as Page
-  return ['home', 'devfest', 'ape', 'dongbaek', 'mypage', 'sports'].includes(key) ? key : 'home'
+  return ['home', 'devfest', 'ape', 'dongbaek', 'mypage', 'sports', 'chat'].includes(key)
+    ? key
+    : 'home'
 }
 
 function readApplication(): Application | null {
@@ -73,6 +75,7 @@ function MainPage() {
   const [application, setApplication] = useState<Application | null>(readApplication)
   const [query, setQuery] = useState('')
   const [profileSaved, setProfileSaved] = useState(false)
+  const [grade, setGrade] = useState<'all' | '1' | '2' | '3'>('all')
 
   useEffect(() => {
     const sync = () => setPage(pageFromHash())
@@ -101,52 +104,82 @@ function MainPage() {
 
   return (
     <div className="min-h-screen bg-wagle-paper text-wagle-brown">
-      <aside className="fixed bottom-0 left-0 top-[115px] z-30 hidden w-[319px] border-r border-wagle-line bg-[#fdfbf8] px-[27px] pt-[92px] lg:block">
-        <div className="space-y-10 text-[20px] font-semibold text-wagle-brown">
-          <div>
-            <p className="mb-4 text-[20px] font-extrabold text-wagle-muted">☷ 카테고리</p>
-            <Link to="#dongbaek" className="mb-2 block hover:text-wagle-taupe">
-              ⌖ 부스 보기
-            </Link>
-            <div className="ml-4 space-y-2 text-[18px] text-wagle-muted">
-              <a href="#dongbaek">1학년</a>
-              <a href="#dongbaek">2학년</a>
+      {page !== 'home' && (
+        <aside className="fixed bottom-0 left-0 top-[115px] z-30 hidden w-[279px] border-r border-wagle-line bg-[#fdfbf8] px-[22px] pt-[76px] lg:block">
+          <div className="space-y-10 text-[20px] font-semibold text-wagle-brown">
+            <div>
+              <p className="mb-4 text-[20px] font-extrabold text-wagle-muted">☷ 카테고리</p>
+              <a href="#dongbaek" className="mb-2 block hover:text-wagle-taupe">
+                ⌖ 부스 보기
+              </a>
+              <div className="ml-4 space-y-2 text-[18px] text-wagle-muted">
+                <button
+                  onClick={() => {
+                    setGrade('1')
+                    window.location.hash = '#dongbaek'
+                  }}
+                  className="block text-left"
+                >
+                  1학년
+                </button>
+                <button
+                  onClick={() => {
+                    setGrade('2')
+                    window.location.hash = '#dongbaek'
+                  }}
+                  className="block text-left"
+                >
+                  2학년
+                </button>
+                <button
+                  onClick={() => {
+                    setGrade('3')
+                    window.location.hash = '#dongbaek'
+                  }}
+                  className="block text-left"
+                >
+                  3학년
+                </button>
+                <a
+                  href="#dongbaek"
+                  className="block rounded-full bg-wagle-taupe px-2 py-1 text-center text-[16px] text-white"
+                >
+                  부스 신청하기
+                </a>
+              </div>
+            </div>
+            <div>
+              <p className="mb-3 text-[20px] font-extrabold">♧ 공연</p>
+              <div className="ml-4 space-y-2 text-[18px] text-wagle-muted">
+                <a href="#devfest" className="block">
+                  공연 정보
+                </a>
+                <a href="#devfest" className="block">
+                  공연 신청하기
+                </a>
+              </div>
+            </div>
+            <div>
               <a
-                href="#dongbaek"
-                className="block rounded-full bg-wagle-taupe px-2 py-1 text-center text-[16px] text-white"
+                href={page === 'dongbaek' ? '#dongbaek' : '#ape'}
+                className="block text-[20px] font-extrabold"
               >
-                부스 신청하기
+                ♕ {page === 'dongbaek' ? '이벤트 부스' : '명예의 전당'}
+              </a>
+            </div>
+            <div>
+              <a href="#home" className="block text-[20px] font-extrabold">
+                ⓘ 안내
+              </a>
+            </div>
+            <div>
+              <a href="#chat" className="block text-[20px] font-extrabold">
+                ▣ 실시간 채팅
               </a>
             </div>
           </div>
-          <div>
-            <p className="mb-3 text-[20px] font-extrabold">♧ 공연</p>
-            <div className="ml-4 space-y-2 text-[18px] text-wagle-muted">
-              <a href="#devfest" className="block">
-                공연 정보
-              </a>
-              <a href="#devfest" className="block">
-                공연 신청하기
-              </a>
-            </div>
-          </div>
-          <div>
-            <a href="#ape" className="block text-[20px] font-extrabold">
-              ♕ 명예의 전당
-            </a>
-          </div>
-          <div>
-            <a href="#home" className="block text-[20px] font-extrabold">
-              ⓘ 안내
-            </a>
-          </div>
-          <div>
-            <a href="#home" className="block text-[20px] font-extrabold">
-              ▣ 실시간 채팅
-            </a>
-          </div>
-        </div>
-      </aside>
+        </aside>
+      )}
       <header className="sticky top-0 z-20 flex h-[115px] items-center justify-between border-b border-wagle-line bg-wagle-paper/95 px-4 backdrop-blur md:px-[3%]">
         <a href="#home" aria-label="와글 메인" className="flex w-[150px] items-center md:w-[240px]">
           <img src="/logo.png" alt="와글" className="h-auto w-full object-contain" />
@@ -188,7 +221,7 @@ function MainPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-5 pb-28 lg:ml-[319px] lg:max-w-none lg:px-[115px]">
+      <main className="mx-auto max-w-[1440px] px-5 pb-28 lg:ml-[279px] lg:max-w-none lg:px-[115px]">
         {page === 'home' && <HomePage />}
         {(page === 'ape' || page === 'devfest') && (
           <FestivalPage
@@ -207,6 +240,7 @@ function MainPage() {
         {page === 'dongbaek' && (
           <DongbaekPage
             view={boothView}
+            grade={grade}
             onViewChange={setBoothView}
             application={application}
             onSubmit={submitApplication}
@@ -234,6 +268,12 @@ function MainPage() {
               경기 일정과 참여 정보를 확인해보세요.
             </div>
           </>
+        )}
+        {page === 'chat' && (
+          <section className="mx-auto mt-12 max-w-3xl rounded-3xl bg-white p-10 text-center shadow-card">
+            <h1 className="text-3xl font-extrabold">실시간 채팅</h1>
+            <p className="mt-4 text-wagle-muted">실시간 채팅 기능을 준비 중입니다.</p>
+          </section>
         )}
       </main>
 
@@ -418,12 +458,14 @@ function FestivalPage({
 
 function DongbaekPage({
   view,
+  grade,
   onViewChange,
   application,
   onSubmit,
   onCancel,
 }: {
   view: BoothView
+  grade: 'all' | '1' | '2' | '3'
   onViewChange: (view: BoothView) => void
   application: Application | null
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
@@ -469,18 +511,22 @@ function DongbaekPage({
       </div>
       {view === 'booths' && (
         <div className="grid gap-6 md:grid-cols-2">
-          {booths.map(([tag, name, desc]) => (
-            <article
-              key={name}
-              className="min-h-[132px] rounded-xl border border-[#eee7df] bg-white px-5 py-4 shadow-[2px_3px_0_#d8d2ca] md:min-h-[210px] md:rounded-[20px] md:px-8 md:py-8"
-            >
-              <span className="inline-flex h-[27px] min-w-[104px] items-center justify-center rounded-full bg-wagle-brown-dark px-4 py-1 text-xs font-bold text-white">
-                {tag}
-              </span>
-              <h2 className="mt-4 text-xl font-extrabold text-[#1f1a15] md:text-[32px]">{name}</h2>
-              <p className="mt-2 text-sm font-medium text-wagle-muted md:text-2xl">{desc}</p>
-            </article>
-          ))}
+          {booths
+            .filter(([tag]) => grade === 'all' || tag.startsWith(`${grade}-`))
+            .map(([tag, name, desc]) => (
+              <article
+                key={name}
+                className="min-h-[132px] rounded-xl border border-[#eee7df] bg-white px-5 py-4 shadow-[2px_3px_0_#d8d2ca] md:min-h-[210px] md:rounded-[20px] md:px-8 md:py-8"
+              >
+                <span className="inline-flex h-[27px] min-w-[104px] items-center justify-center rounded-full bg-wagle-brown-dark px-4 py-1 text-xs font-bold text-white">
+                  {tag}
+                </span>
+                <h2 className="mt-4 text-xl font-extrabold text-[#1f1a15] md:text-[32px]">
+                  {name}
+                </h2>
+                <p className="mt-2 text-sm font-medium text-wagle-muted md:text-2xl">{desc}</p>
+              </article>
+            ))}
         </div>
       )}
       {view === 'register' && <BoothForm onSubmit={onSubmit} />}
