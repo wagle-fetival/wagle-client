@@ -9,6 +9,7 @@ import MainPage from './pages/MainPage'
 import PerformancesPage from './pages/PerformancesPage'
 import SignupPage from './pages/SignupPage'
 import FestivalManagementPage from './pages/FestivalManagementPage'
+import PerformanceApplyPage from './pages/PerformanceApplyPage'
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
 
         {/* 동백제 공연정보 페이지 */}
         <Route path="/performances" element={<PerformancesPage />} />
+        <Route path="/performance-apply" element={<PerformanceApplyPage />} />
 
         {/* 로그인, 회원가입 페이지 */}
         <Route path="/login" element={<LoginPage />} />
