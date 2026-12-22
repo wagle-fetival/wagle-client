@@ -587,7 +587,7 @@ function DongbaekPage({
             <section className="rounded-[20px] bg-white p-8 shadow-[2px_3px_0_#d8d2ca] md:p-12">
               <button
                 onClick={() => onSelectBooth('')}
-                className="mb-8 rounded-full border border-wagle-taupe px-5 py-2 text-sm font-semibold text-wagle-brown transition hover:bg-wagle-cream"
+                className="mb-5 block rounded-full border border-wagle-taupe px-5 py-2 text-sm font-semibold text-wagle-brown transition hover:bg-wagle-cream"
               >
                 ← 부스 목록으로
               </button>
