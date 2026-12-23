@@ -7,6 +7,7 @@ import { getDataGsmLoginUrl } from '../apis/datagsm'
 import { login } from '../apis/user'
 import AuthLayout from '../components/AuthLayout'
 import Input from '../components/Input'
+import { markLoggedIn } from '../utils/auth'
 import { toDataGsmErrorMessage } from '../utils/datagsmError'
 
 type LoginErrors = {
@@ -68,6 +69,7 @@ function LoginPage() {
     setIsLoading(true)
     try {
       await login(email, password)
+      markLoggedIn() // 로그인 성공을 브라우저에 기록 → 헤더가 로그아웃 버튼으로 바뀜
       // 메인으로 이동 (replace: 뒤로가기를 눌러도 로그인 화면으로 돌아오지 않게 함)
       navigate('/', { replace: true })
     } catch (error) {

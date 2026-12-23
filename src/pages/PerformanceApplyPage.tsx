@@ -8,7 +8,7 @@ function PerformanceApplyPage() {
     <div className="flex min-h-screen flex-col bg-wagle-paper text-wagle-brown">
       <Header active="dongbaek" />
       <div className="flex flex-1">
-        <FestivalSidebar />
+        <FestivalSidebar active="performance-apply" />
         <main className="mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-[5%] py-12 pb-28 lg:px-14">
           <section className="rounded-[20px] bg-wagle-cream px-10 py-8">
             <span className="rounded-full bg-wagle-taupe px-3 py-2 text-sm font-bold text-white">
