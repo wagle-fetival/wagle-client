@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-import { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
-=======
 import { useRef, useState, type ChangeEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
->>>>>>> origin/develop
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { ApiError, toServerUrl } from '../apis/client'
 import { deleteProfileImage, logout, uploadProfileImage } from '../apis/user'
@@ -105,7 +100,6 @@ function MyPageContent() {
         >
           로그아웃
         </button>
-<<<<<<< HEAD
         {/* 관리자(role이 ADMIN)일 때만 관리자 화면 버튼을 보여줌 */}
         {state.status === 'success' && isAdmin(state.user) && (
           <Link to="/admin" className={`${OUTLINE_BUTTON} px-4.75 text-wg-primary`}>
@@ -128,10 +122,6 @@ function MyPageContent() {
             관리자 화면
           </Link>
         )}
-=======
-        {/* TODO: 관리자 페이지가 생기면 user.role === 'ADMIN'일 때만 "관리자 화면" 버튼 보여주기
-            (백엔드 안내: 관리자는 'ADMIN', 일반 회원은 'USER') */}
->>>>>>> origin/develop
       </div>
     </main>
   )
