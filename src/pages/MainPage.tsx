@@ -5,7 +5,8 @@ import Header from '../components/Header'
 import Hero from '../components/Hero'
 import type { Page } from '../types/page'
 
-type BoothView = 'booths' | 'register' | 'confirm'
+// 동백제 화면의 탭 (부스 목록은 /dongbaek 페이지로 옮겨짐)
+type BoothView = 'register' | 'confirm'
 type Application = {
   team: string
   boothName: string
@@ -42,14 +43,6 @@ const apeTeams = [
   ['8x8 Labs', '개발 동아리'],
 ]
 
-const booths = [
-  ['학생회', '쿠키 만들기', '직접 꾸미고 구워 만드는 세상의 단 하나뿐인 쿠키'],
-  ['1학년', '라면가게', '꼬들꼬들한 라면을 맛보세요'],
-  ['1학년', '풍선다트', '풍선을 터트리면 푸짐한 상품이!'],
-  ['1학년', '슬라임카페', '중독성 있는 슬라임 만들기'],
-  ['1학년', '동물원', '귀여운 동물 친구들과 행복한 시간'],
-]
-
 function pageFromHash(): Page {
   const key = window.location.hash.replace('#', '').split('/')[0] as Page
   return ['home', 'devfest', 'ape', 'dongbaek', 'mypage', 'sports'].includes(key) ? key : 'home'
@@ -66,7 +59,7 @@ function readApplication(): Application | null {
 
 function MainPage() {
   const [page, setPage] = useState<Page>(pageFromHash)
-  const [boothView, setBoothView] = useState<BoothView>('booths')
+  const [boothView, setBoothView] = useState<BoothView>('register')
   const [application, setApplication] = useState<Application | null>(readApplication)
   const [query, setQuery] = useState('')
   const [profileSaved, setProfileSaved] = useState(false)
@@ -181,7 +174,7 @@ function HomePage() {
           title="동백제 D - 3"
           date="11/13"
           place="각 반 및 금봉관 2층 강당"
-          href="#dongbaek"
+          href="/dongbaek"
           link="축제 보러가기"
         />
         <EventCard
@@ -296,7 +289,6 @@ function DongbaekPage({
       <div className="my-6 flex flex-wrap gap-2">
         {(
           [
-            ['booths', '부스 보기'],
             ['register', '부스 등록'],
             ['confirm', '신청 확인'],
           ] as [BoothView, string][]
@@ -310,19 +302,6 @@ function DongbaekPage({
           </button>
         ))}
       </div>
-      {view === 'booths' && (
-        <div className="grid gap-5 md:grid-cols-2">
-          {booths.map(([tag, name, desc]) => (
-            <article key={name} className="min-h-[190px] rounded-2xl bg-white p-7 shadow-card">
-              <span className="rounded-full bg-wagle-brown-dark px-4 py-2 text-sm font-bold text-white">
-                {tag}
-              </span>
-              <h2 className="mt-5 text-2xl font-bold text-[#1f1a15]">{name}</h2>
-              <p className="mt-2 leading-relaxed text-wagle-muted">{desc}</p>
-            </article>
-          ))}
-        </div>
-      )}
       {view === 'register' && <BoothForm onSubmit={onSubmit} />}
       {view === 'confirm' && (
         <ApplicationConfirmation
