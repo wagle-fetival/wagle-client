@@ -2,7 +2,7 @@ name: CD
 
 on:
   push:
-    branches: [develop]
+    branches: [main]
     paths-ignore:
       - '**.md'
   workflow_dispatch:
@@ -62,7 +62,7 @@ jobs:
 
             APP_DIR=~/wagle-client
             REPO=https://github.com/${{ github.repository }}.git
-            BRANCH=develop
+            BRANCH=main
             IMAGE=wagle-client
 
             if ! sudo -n true 2>/dev/null; then

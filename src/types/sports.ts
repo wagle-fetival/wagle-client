@@ -10,3 +10,6 @@ export type SportBracket = {
   sport: string // 종목 이름 (예: 축구)
   root: BracketNode // 맨 위 결승 칸 (team이 있으면 우승팀)
 }
+
+// 주소(?sport=)에 쓰는 종목 이름표
+export type SportKey = 'soccer' | 'basketball' | 'dodgeball'

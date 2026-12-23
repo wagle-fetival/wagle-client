@@ -1,3 +1,5 @@
+import { markLoggedOut } from '../utils/auth'
+
 // 서버 주소 (끝에 /가 있으면 제거). 비어 있으면 지금 화면과 같은 주소로 요청
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -54,7 +56,11 @@ async function request<T>(method: string, path: string, data?: unknown): Promise
   const body = await readBody(response)
 
   // 200번대가 아니면 에러 던지기 (200, 201은 모두 성공)
-  if (!response.ok) throw toApiError(response.status, body)
+  if (!response.ok) {
+    // 세션이 만료되면 헤더가 오래된 로그인 상태를 계속 표시하지 않도록 초기화한다.
+    if (response.status === 401) markLoggedOut()
+    throw toApiError(response.status, body)
+  }
 
   return body as T
 }
