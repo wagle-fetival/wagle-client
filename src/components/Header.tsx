@@ -17,7 +17,7 @@ const navItems: { id: Page; label: string; href: string }[] = [
   { id: 'sports', label: '체육대회', href: '/sports' },
 ]
 
-// 여러 페이지가 같이 쓰는 상단 헤더: 로고 + 축제 메뉴 + 로그인/회원가입 + 마이페이지
+// 여러 페이지가 같이 쓰는 상단 헤더: 로고 + 축제 메뉴 + 로그인/로그아웃 + 마이페이지
 // 메뉴 주소를 /#이름 으로 적어야 메인이 아닌 페이지(/performances)에서도 메인으로 이동함
 // 메인은 hashchange 신호로 화면을 바꾸는데, Link는 이 신호를 안 보내서 a 태그를 사용
 function Header({ active }: HeaderProps) {
@@ -74,16 +74,13 @@ function Header({ active }: HeaderProps) {
             로그아웃
           </button>
         ) : (
-          <div className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap md:gap-2 md:text-sm">
-            {/* 로그인·회원가입은 별도 페이지라서 Link로 이동 */}
-            <Link to="/login" className="text-wagle-brown hover:text-wagle-taupe">
-              로그인
-            </Link>
-            <span className="text-wagle-line">|</span>
-            <Link to="/signup" className="text-wagle-taupe hover:text-wagle-brown">
-              회원가입
-            </Link>
-          </div>
+          // 로그인은 별도 페이지라서 Link로 이동 (회원가입 없이 DataGSM 로그인만 있음)
+          <Link
+            to="/login"
+            className="text-xs font-semibold whitespace-nowrap text-wagle-brown hover:text-wagle-taupe md:text-sm"
+          >
+            로그인
+          </Link>
         )}
         <a
           href="/#mypage"
