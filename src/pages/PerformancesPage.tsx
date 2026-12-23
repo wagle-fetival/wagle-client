@@ -2,14 +2,11 @@ import { Link } from 'react-router-dom'
 
 import FestivalLayout from '../components/FestivalLayout'
 import FestivalSidebar from '../components/FestivalSidebar'
-import TodayPerformances from '../components/TodayPerformances'
-import { useNow } from '../hooks/useNow'
-import { formatMonthDayWeekday, formatTime } from '../utils/date'
+import PerformanceSection from '../components/PerformanceSection'
 
-// 동백제 공연 순서 페이지 (시안 Timeline.html)
+// 동백제 공연 팀 페이지 (시안 Timeline.html 스타일)
+// 공연 시간은 자주 바뀌어서 시간·순서는 보여주지 않고 팀만 소개함
 function PerformancesPage() {
-  const now = useNow() // 30초마다 바뀌는 지금 시각
-
   return (
     <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active="performances" />}>
       {/* 동백제 축제 홈과 같은 여백: 위 38px(좁은 화면 28px), 덩어리 사이 28px */}
@@ -19,11 +16,9 @@ function PerformancesPage() {
           <div className="flex min-w-0 flex-col gap-1.25">
             <span className="font-bold text-wg-accent">동백제</span>
             <h1 className="font-wg-display text-[31px] leading-[1.3] font-bold text-wg-primary">
-              공연 순서
+              공연 팀
             </h1>
-            <p className="leading-[1.6] text-wg-sub">
-              {formatMonthDayWeekday(now)} · 지금 {formatTime(now)}
-            </p>
+            <p className="leading-[1.6] text-wg-sub">동백제 무대에 오르는 팀을 소개해요.</p>
           </div>
           {/* 시안의 "공연 등록" 자리: 팀원(#24)이 만든 공연 신청 페이지로 */}
           <Link
@@ -48,7 +43,7 @@ function PerformancesPage() {
           </Link>
         </div>
 
-        <TodayPerformances now={now} />
+        <PerformanceSection />
       </div>
     </FestivalLayout>
   )
