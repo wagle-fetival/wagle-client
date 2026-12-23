@@ -12,7 +12,8 @@ type FestivalSidebarProps = {
 function FestivalSidebar({ active }: FestivalSidebarProps) {
   return (
     <SidebarFrame label="동백제 메뉴">
-      <MenuGroup title="부스 보기">
+      {/* /dongbaek 기본 화면(전체 부스)이면 '부스 보기' 제목을 선택 상태로 표시 */}
+      <MenuGroup title="부스 보기" isActive={active === 'booths'}>
         <ComingSoon label="포스터 보러가기" isSub />
         {/* 학년별 부스: 주소의 grade 값으로 서버에 학년별 조회를 함 (부스 응답의 grade 필드) */}
         {([1, 2, 3] as const).map((grade) => (

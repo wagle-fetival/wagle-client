@@ -5,6 +5,9 @@ import { Link } from 'react-router-dom'
 // isDark: 하위 메뉴 글자를 진한 갈색으로 (체육대회 디자인). 안 적으면 연한 갈색 (동백제 디자인)
 // icon: 메뉴 이름 앞 그림 (체육대회 디자인). 안 적으면 그림 없음
 
+// 선택된 메뉴 스타일: 갈색 둥근 박스 + 흰 글자 (SubLink, MenuGroup 제목이 같이 씀)
+const ACTIVE_STYLE = 'rounded-full bg-wagle-taupe text-white'
+
 type SidebarFrameProps = {
   label: string // 화면 읽기 프로그램에 알려줄 메뉴 이름 (예: 동백제 메뉴)
   children: ReactNode // 메뉴 항목들
@@ -48,7 +51,7 @@ export function SubLink({ to, label, isActive, isDark = false }: SubLinkProps) {
       to={to}
       // aria-current: 화면을 읽어주는 프로그램에 "지금 이 페이지"라고 알려줌
       aria-current={isActive ? 'page' : undefined}
-      className={`block rounded-full px-3 py-1 ${isActive ? 'bg-wagle-taupe text-white' : `${idleColor} hover:text-wagle-taupe`}`}
+      className={`block rounded-full px-3 py-1 ${isActive ? ACTIVE_STYLE : `${idleColor} hover:text-wagle-taupe`}`}
     >
       {label}
     </Link>
@@ -78,15 +81,19 @@ export function ComingSoon({ label, isSub = false, isDark = false, icon }: Comin
 type MenuGroupProps = {
   title: string
   icon?: ReactNode
+  isActive?: boolean // 이 묶음 자체가 지금 보는 메뉴면 제목을 갈색 박스로 표시
   children: ReactNode
 }
 
 // 눌러서 접고 펼 수 있는 메뉴 묶음 (details: 브라우저 기본 접기 기능, open: 처음엔 펼쳐 둠)
-export function MenuGroup({ title, icon, children }: MenuGroupProps) {
+export function MenuGroup({ title, icon, isActive = false, children }: MenuGroupProps) {
   return (
     <details open className="group">
       {/* list-none, marker 숨김: 브라우저 기본 ▶ 표시를 지우고 직접 만든 ▾를 씀 */}
-      <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-1 [&::-webkit-details-marker]:hidden">
+      <summary
+        aria-current={isActive ? 'page' : undefined}
+        className={`flex cursor-pointer list-none items-center justify-between px-3 py-1 [&::-webkit-details-marker]:hidden ${isActive ? ACTIVE_STYLE : ''}`}
+      >
         <MenuLabel icon={icon} label={title} />
         {/* group-open: 펼쳐졌을 때 화살표를 뒤집음 */}
         <span aria-hidden="true" className="text-xs transition group-open:rotate-180">
