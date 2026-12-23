@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../apis/client'
+import { getDataGsmLoginUrl } from '../apis/datagsm'
 import { login } from '../apis/user'
 import AuthLayout from '../components/AuthLayout'
 import Input from '../components/Input'
+import { toDataGsmErrorMessage } from '../utils/datagsmError'
 
 type LoginErrors = {
   email?: string
@@ -31,6 +33,18 @@ function LoginPage() {
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<LoginErrors>({})
   const [isLoading, setIsLoading] = useState(false) // 로그인 응답을 기다리는 중인지
+  const [isRedirecting, setIsRedirecting] = useState(false) // DataGSM 주소를 받아 이동하는 중인지
+  const isBusy = isLoading || isRedirecting // 둘 중 하나라도 진행 중이면 버튼을 막음
+
+  // DataGSM 화면에서 뒤로가기로 돌아오면 브라우저가 이전 화면을 그대로 꺼내 줌(persisted)
+  // 그때 버튼이 계속 막혀 있지 않게 풀어 줌
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsRedirecting(false)
+    }
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [])
 
   // 입력값 검사: 문제 없으면 true
   const validate = () => {
@@ -63,6 +77,20 @@ function LoginPage() {
     }
   }
 
+  // DataGSM 로그인: 서버에서 로그인 주소를 받아 그 주소로 페이지 이동
+  const handleDataGsmLogin = async () => {
+    setErrors({})
+    setIsRedirecting(true)
+    try {
+      const loginUrl = await getDataGsmLoginUrl()
+      // 다른 사이트로 이동하므로 버튼은 막힌 채로 둠
+      window.location.href = loginUrl
+    } catch (error) {
+      setErrors({ form: toDataGsmErrorMessage(error) })
+      setIsRedirecting(false)
+    }
+  }
+
   return (
     <AuthLayout title="로그인">
       <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
@@ -72,7 +100,7 @@ function LoginPage() {
           type="email"
           placeholder="wagle@gsm.hs.kr"
           value={email}
-          readOnly={isLoading}
+          readOnly={isBusy}
           error={errors.email}
           onChange={(e) => {
             setEmail(e.target.value)
@@ -85,7 +113,7 @@ function LoginPage() {
           type="password"
           placeholder="••••••"
           value={password}
-          readOnly={isLoading}
+          readOnly={isBusy}
           error={errors.password}
           onChange={(e) => {
             setPassword(e.target.value)
@@ -96,10 +124,20 @@ function LoginPage() {
         {/* 로그인 버튼: 요청 중에는 눌리지 않게 막음 */}
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isBusy}
           className="mt-2 w-full rounded-full bg-cocoa py-2.5 text-sm font-bold text-white shadow disabled:opacity-50"
         >
           {isLoading ? '로그인 중...' : '로그인 하기'}
+        </button>
+
+        {/* DataGSM 로그인 버튼: 흰 배경 + cocoa 테두리·글자 (type="button": 폼 제출 안 함) */}
+        <button
+          type="button"
+          onClick={handleDataGsmLogin}
+          disabled={isBusy}
+          className="w-full rounded-full border border-cocoa bg-white py-2.5 text-sm font-bold text-cocoa shadow disabled:opacity-50"
+        >
+          {isRedirecting ? 'DataGSM으로 이동 중...' : 'DataGSM으로 로그인'}
         </button>
 
         {/* 로그인 버튼 아래 에러 문구 */}

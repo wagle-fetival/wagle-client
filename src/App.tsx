@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
+import OAuthCallbackPage from './pages/OAuthCallbackPage'
 import PerformancesPage from './pages/PerformancesPage'
 import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import SignupPage from './pages/SignupPage'
@@ -24,6 +25,8 @@ function App() {
         {/* 로그인, 회원가입 페이지 */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        {/* DataGSM 로그인 후 돌아오는 페이지 (백엔드에 등록된 주소라 바꾸면 안 됨) */}
+        <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
 
         {/* 그 외 주소는 메인으로 이동 (replace: 잘못된 주소를 방문 기록에 남기지 않음) */}
         <Route path="*" element={<Navigate to="/" replace />} />
