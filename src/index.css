@@ -111,9 +111,10 @@
   body {
     margin: 0;
     min-width: 320px;
-    font-family: 'Inter', 'Noto Sans KR', sans-serif;
-    background: #fdfbf8;
-    color: #6f5233;
+    /* 새 시안 기본값: Pretendard 글꼴, 흰 배경, 글자 #2B1A0F (토큰 값을 그대로 씀) */
+    font-family: var(--font-wg-body);
+    background: var(--color-white);
+    color: var(--color-wg-text);
     -webkit-font-smoothing: antialiased;
   }
   button,
