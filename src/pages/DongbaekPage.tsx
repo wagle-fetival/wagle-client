@@ -70,7 +70,7 @@ function DongbaekPage() {
               to="/performances"
               className="inline-flex min-h-10.25 items-center justify-center rounded-wg-btn border border-wg-outline bg-white px-4.75 font-semibold whitespace-nowrap text-wg-primary"
             >
-              공연 순서
+              공연 팀 보기
             </Link>
           </div>
         </section>
