@@ -109,7 +109,7 @@ function MyPageContent() {
 
 type InfoRowProps = {
   label: string // 작은 굵은 제목 (예: 이름)
-  value: string // 보여줄 값
+  value: string | number // 보여줄 값 (학번 같은 숫자는 바꾸지 않고 그대로 보여줌)
   note?: string // 값 아래 회색 안내 (없으면 안 보임)
 }
 
@@ -129,7 +129,7 @@ type ProfileSectionProps = {
   onUserChange: (user: User) => void // 사진을 바꾼 뒤 서버가 돌려준 새 회원 정보로 화면 바꾸기
 }
 
-// 프로필: 왼쪽 사진 + 오른쪽 이름·이메일 (이름·이메일은 보기만)
+// 프로필: 왼쪽 사진 + 오른쪽 이름·학번·이메일 (모두 보기만)
 function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null) // 숨겨 둔 파일 선택 칸
   const [isPhotoBusy, setIsPhotoBusy] = useState(false)
@@ -250,11 +250,14 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
         )}
       </div>
 
-      {/* 오른쪽: 이름·이메일 보기만 (basis-80.75: 323px보다 좁아지면 아래 줄로) */}
+      {/* 오른쪽: 이름·학번·이메일 보기만 (basis-80.75: 323px보다 좁아지면 아래 줄로) */}
       {/* 이름은 DataGSM 로그인 때 실명으로 저장되고 실명제라서 바꿀 수 없음 */}
-      {/* TODO: 백엔드가 /api/users/me 응답에 학번을 추가하면 이름 아래에 InfoRow로 보여주기 */}
       <div className="flex min-w-0 flex-1 basis-80.75 flex-col gap-4.75">
         <InfoRow label="이름" value={user.name} note="DataGSM 계정의 실명이라 바꿀 수 없어요." />
+        {/* 학번: 숫자일 때만 보여줌 (선생님 계정 null, 배포 전 서버는 필드 없음 → 칸 전체 숨김) */}
+        {typeof user.studentNumber === 'number' && (
+          <InfoRow label="학번" value={user.studentNumber} />
+        )}
         <InfoRow label="학교 이메일" value={user.email} />
       </div>
     </section>
