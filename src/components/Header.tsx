@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import searchIcon from '../assets/redesign/search.svg'
+import userIcon from '../assets/redesign/user.svg'
 import type { Page } from '../types/page'
 import { isLoggedIn } from '../utils/auth'
 
-type HeaderProps = {
-  active: Page // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
-}
+type HeaderProps = { active: Page }
 
-// href: 누르면 갈 주소 (동백제·체육대회는 별도 페이지, 나머지는 메인 안의 화면)
 const navItems: { id: Page; label: string; href: string }[] = [
   { id: 'ape', label: 'Idea Festival', href: '/#ape' },
   { id: 'devfest', label: 'DevFest', href: '/#devfest' },
@@ -16,14 +15,9 @@ const navItems: { id: Page; label: string; href: string }[] = [
   { id: 'sports', label: '체육대회', href: '/sports' },
 ]
 
-// 시안(Main.html, MyPage.html) 위쪽 헤더: 흰 배경 + 로고 + 축제 메뉴 + 로그인 버튼 / 내 정보
-// 메뉴 주소를 /#이름 으로 적어야 메인이 아닌 페이지(/performances)에서도 메인으로 이동함
-// 메인은 hashchange 신호로 화면을 바꾸는데, Link는 이 신호를 안 보내서 a 태그를 사용
-// 로그아웃은 내 정보 페이지(/mypage)에 있음
 function Header({ active }: HeaderProps) {
   const [loggedIn, setLoggedIn] = useState(() => isLoggedIn())
 
-  // 다른 탭에서 로그인·로그아웃하면 이 탭의 헤더도 맞춰 바꿈
   useEffect(() => {
     const syncAuthState = () => setLoggedIn(isLoggedIn())
     window.addEventListener('storage', syncAuthState)
@@ -31,64 +25,43 @@ function Header({ active }: HeaderProps) {
   }, [])
 
   return (
-    // sticky: 스크롤해도 위에 붙어 있음 / 아래 선 wg-line, 흰 배경
-    <header className="sticky top-0 z-20 border-b border-wg-line bg-white font-wg-body text-sm text-wg-text">
-      {/* min-h-16.5: 높이 최소 66px / 좌우 여백 16px, md부터 32px / 로고와 메뉴 사이 32px */}
-      <div className="flex min-h-16.5 items-center gap-8 px-4 py-2 md:px-8 md:py-0">
-        <a href="/#home" aria-label="와글 메인" className="flex shrink-0">
-          <img src="/logo.png" alt="와글" className="h-8 w-auto" />
+    <header className="sticky top-0 z-20 h-[72px] border-b border-wg-line bg-white font-wg-body text-sm text-wg-text">
+      <div className="flex h-full items-center justify-between gap-6 px-5 md:px-10">
+        <a href="/#home" aria-label="와글 메인" className="flex h-10 w-[104px] shrink-0 items-center">
+          <img src="/logo.png" alt="와글" className="h-10 w-[104px] object-contain" />
         </a>
 
-        {/* 축제 메뉴: 로고 바로 오른쪽 (휴대폰은 아래 BottomNav가 있어서 lg부터 보임) */}
-        <nav aria-label="축제 메뉴" className="hidden flex-1 gap-0.75 lg:flex">
+        <nav aria-label="축제 메뉴" className="hidden flex-1 gap-1 lg:ml-8 lg:flex">
           {navItems.map((item) => (
             <a
               key={item.id}
               href={item.href}
               aria-current={active === item.id ? 'page' : undefined}
-              // 높이 39px, 좌우 14px, 모서리 8px / 선택되면 굵게 + 갈색 글자 + 연한 갈색 배경
-              className={`flex h-9.75 items-center rounded-lg px-3.5 whitespace-nowrap ${active === item.id ? 'bg-wg-tint font-bold text-wg-primary' : 'font-medium hover:text-wg-primary'}`}
+              className={`flex h-10 items-center rounded-lg px-3.5 whitespace-nowrap transition-colors ${active === item.id ? 'bg-wg-tint font-bold text-wg-primary' : 'font-medium text-wg-sub hover:text-wg-primary'}`}
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* ml-auto: 휴대폰에서 메뉴가 숨겨져도 오른쪽 끝에 붙음 */}
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {loggedIn ? (
-            // 내 정보: 사람 그림 + 글자, 지금 내 정보 페이지면 갈색 글자
-            <Link
-              to="/mypage"
-              aria-current={active === 'mypage' ? 'page' : undefined}
-              className={`inline-flex min-h-10.25 items-center gap-1.75 rounded-wg-btn px-2.5 font-semibold whitespace-nowrap hover:text-wg-primary ${active === 'mypage' ? 'text-wg-primary' : ''}`}
-            >
-              <svg
-                aria-hidden="true"
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="shrink-0"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
-              </svg>
-              내 정보
-            </Link>
-          ) : (
-            // 로그인 버튼: 갈색으로 꽉 찬 버튼 (높이 41px, 좌우 19px, 모서리 7px)
-            <Link
-              to="/login"
-              className="inline-flex min-h-10.25 items-center rounded-wg-btn bg-wg-primary px-4.75 font-semibold whitespace-nowrap text-white"
-            >
-              로그인
-            </Link>
-          )}
+          <Link
+            to="/dongbaek#booths"
+            aria-label="부스 찾기"
+            title="부스 찾기"
+            className="grid size-10 place-items-center rounded-[10px] text-wg-sub hover:bg-wg-gray hover:text-wg-primary"
+          >
+            <img src={searchIcon} alt="" aria-hidden="true" className="size-5" />
+          </Link>
+          <Link
+            to={loggedIn ? '/mypage' : '/login'}
+            aria-label={loggedIn ? '내 정보' : '로그인'}
+            title={loggedIn ? '내 정보' : '로그인'}
+            aria-current={active === 'mypage' ? 'page' : undefined}
+            className={`grid size-10 place-items-center rounded-[10px] hover:bg-wg-gray ${active === 'mypage' ? 'bg-wg-tint' : ''}`}
+          >
+            <img src={userIcon} alt="" aria-hidden="true" className="size-5" />
+          </Link>
         </div>
       </div>
     </header>

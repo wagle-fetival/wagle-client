@@ -6,7 +6,7 @@ import Header from '../components/Header'
 import Hero from '../components/Hero'
 import type { UpcomingFestival } from '../types/festival'
 import type { Page } from '../types/page'
-import { formatFestivalDate, getDdayLabel } from '../utils/festivalDate'
+import { getDdayLabel } from '../utils/festivalDate'
 // 축제 일정 목록 (동백제 축제 홈 위쪽과 같이 씀)
 import { UPCOMING_FESTIVALS } from '../utils/festivals'
 
@@ -158,50 +158,28 @@ function MainPage() {
   )
 }
 
-// 홈 화면 (시안 Main.html): 소개 + 다가오는 축제 카드 4장
+// 홈 화면: Figma 리디자인의 소개 영역과 대표 행사 카드
 function HomePage() {
   return (
-    // 최대 폭 1156px, 위 61px / 아래 82px 여백 (휴대폰은 아래 메뉴에 가리지 않게 아래 여백을 더 줌)
-    <main className="mx-auto flex max-w-289 flex-col gap-15.25 px-6.75 pt-15.25 pb-28 text-sm break-keep lg:pb-20.5">
-      {/* 소개 */}
-      <section className="flex flex-col items-start gap-4.75">
-        <span className="inline-flex h-5.75 items-center rounded-wg-badge bg-wg-tint px-2 text-[13px] font-semibold whitespace-nowrap text-wg-primary">
+    <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-16 px-6 pt-16 pb-28 text-sm break-keep md:px-12 md:pt-20 lg:gap-[72px] lg:px-[120px] lg:pt-24 lg:pb-20">
+      <section className="flex flex-col items-start gap-5">
+        <span className="inline-flex items-center rounded-full bg-wg-tint px-3 py-1 text-[13px] font-bold whitespace-nowrap text-wg-primary">
           GSM 축제 모아보기
         </span>
-        {/* 시안은 그림 제목인데 그림 파일이 없어서 시안 글꼴(Fredoka)로 씀 */}
-        <h1 className="font-wg-display text-[56px] leading-[0.95] font-bold text-wg-primary md:text-[80px]">
-          GSM
-          <br />
-          Festival
+        <h1 className="font-wg-display text-5xl leading-[1.15] font-bold tracking-[-0.02em] text-wg-text md:text-[64px]">
+          GSM Festival
         </h1>
-        <p className="text-base leading-[1.7] text-wg-sub">
-          소마고 축제의 일정, 부스, 공연을 한곳에서 확인하고
+        <p className="text-base leading-[1.6] text-wg-sub md:text-lg">
+          와글와글한 소마고 축제에 오신 걸 환영합니다.
           <br />
-          응원 톡으로 함께 즐겨보세요.
+          다가올 행사를 확인하고 다양한 공연과 부스를 즐겨보세요!
         </p>
-        <div className="flex flex-wrap gap-2">
-          {/* 갈색 꽉 찬 버튼 */}
-          <Link
-            to="/dongbaek"
-            className="inline-flex min-h-11 items-center justify-center rounded-wg-btn bg-wg-primary px-5.5 font-semibold whitespace-nowrap text-white"
-          >
-            동백제 보러가기
-          </Link>
-          {/* 흰 테두리 버튼 */}
-          <Link
-            to="/performances"
-            className="inline-flex min-h-11 items-center justify-center rounded-wg-btn border border-wg-outline bg-white px-5.5 font-semibold whitespace-nowrap text-wg-primary"
-          >
-            공연 순서
-          </Link>
-        </div>
       </section>
 
-      {/* 다가오는 축제: 넓은 화면은 2칸, 좁은 화면은 1칸 */}
-      <section className="flex flex-col gap-4.25">
-        <h2 className="text-[19px] font-bold tracking-[-0.01em] text-wg-primary">다가오는 축제</h2>
-        <ul className="grid gap-4.75 md:grid-cols-2">
-          {UPCOMING_FESTIVALS.map((festival) => (
+      <section className="flex flex-col gap-5">
+        <h2 className="text-xl font-bold tracking-[-0.01em] text-wg-text">다가오는 대표 행사</h2>
+        <ul className="grid gap-6 md:grid-cols-2">
+          {UPCOMING_FESTIVALS.slice(0, 2).map((festival) => (
             <li key={festival.name}>
               <FestivalCard festival={festival} />
             </li>
@@ -215,37 +193,37 @@ function HomePage() {
 // 축제 카드: 이름 + 한 줄 소개 + 오른쪽 위 D-day + 일시·장소
 // 페이지가 있으면 누를 수 있는 링크, 없으면 그냥 상자
 function FestivalCard({ festival }: { festival: UpcomingFestival }) {
-  const { name, intro, href, startDate, endDate, place } = festival
+  const { name, href, startDate, endDate, place } = festival
   const dday = startDate ? getDdayLabel(startDate, endDate) : null // 날짜가 있을 때만
   const isEnded = dday === '종료'
+  const dateLabel = (date: string) => {
+    const [, month, day] = date.split('-')
+    return `${Number(month)}/${Number(day)}`
+  }
+  const schedule = startDate
+    ? `${dateLabel(startDate)}${endDate ? ` ~ ${dateLabel(endDate)}` : ''}`
+    : '일정 등록 전'
 
   const content = (
     <>
-      <span className="flex items-start justify-between gap-3.5">
-        <span className="flex flex-col gap-0.75">
-          <strong className="text-xl font-bold tracking-[-0.01em] text-wg-primary">{name}</strong>
-          <span className="text-wg-sub">{intro}</span>
-        </span>
-        {/* D-day 배지: 끝난 축제는 회색 */}
+      <span className="flex w-full items-center justify-between gap-4">
+        <strong className="text-2xl font-bold tracking-[-0.01em] text-wg-text">{name}</strong>
         {dday && (
           <span
-            className={`inline-flex h-5.75 shrink-0 items-center rounded-wg-badge px-2 text-[13px] font-semibold whitespace-nowrap ${isEnded ? 'bg-wg-gray text-wg-sub' : 'bg-wg-tint text-wg-primary'}`}
+            className={`inline-flex min-h-8 shrink-0 items-center rounded-lg px-3 py-1 text-sm font-bold whitespace-nowrap ${isEnded ? 'bg-wg-gray text-wg-sub' : 'bg-wg-primary text-white'}`}
           >
             {dday}
           </span>
         )}
       </span>
-      {/* 일시·장소: 이름 칸 29px + 값 */}
-      <span className="flex flex-col gap-1.25">
-        <span className="flex gap-3">
-          <span className="w-7.25 shrink-0 text-wg-sub">일시</span>
-          <span className="font-semibold">
-            {startDate ? formatFestivalDate(startDate, endDate) : '일정 등록 전'}
-          </span>
+      <span className="flex flex-col gap-2 text-[15px] leading-[1.5]">
+        <span className="flex gap-4">
+          <span className="w-7 shrink-0 text-[#a8a29e]">일시</span>
+          <span className="font-medium text-wg-text">{schedule}</span>
         </span>
-        <span className="flex gap-3">
-          <span className="w-7.25 shrink-0 text-wg-sub">장소</span>
-          <span className="font-semibold">{place ?? '등록 전'}</span>
+        <span className="flex gap-4">
+          <span className="w-7 shrink-0 text-[#a8a29e]">장소</span>
+          <span className="font-medium text-wg-text">{place ?? '등록 전'}</span>
         </span>
       </span>
     </>
@@ -253,7 +231,7 @@ function FestivalCard({ festival }: { festival: UpcomingFestival }) {
 
   // 흰 배경, 테두리, 모서리 12px, 여백 24px 26px
   const cardStyle =
-    'flex h-full flex-col gap-4.25 rounded-xl border border-wg-border bg-white px-6.5 py-6 text-wg-text'
+    'flex min-h-[168px] h-full flex-col gap-5 rounded-2xl border border-wg-border bg-white p-7 text-wg-text'
 
   if (!href) return <div className={cardStyle}>{content}</div>
 

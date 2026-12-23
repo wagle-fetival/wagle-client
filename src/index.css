@@ -1,100 +1,98 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-/* 새 시안 기본 글꼴 Pretendard (가변 굵기, 화면에 쓰인 글자만 나눠 받음) */
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 /* --color-이름 으로 적으면 bg-이름, text-이름, border-이름 클래스가 자동으로 생김 */
 @theme {
-  /* ===== 팔레트 색 (다른 페이지용으로 유지) ===== */
-  --color-cream: #fff6e9;
-  --color-butter: #f7e6c6;
-  --color-honey: #f8c66d;
-  --color-brown: #8b5e3c;
-  --color-brown-dark: #5a3a24;
+  /* ===== 리디자인 공통 색 ===== */
+  --color-cream: #fafaf9;
+  --color-butter: #f5f4f3;
+  --color-honey: #6b4423;
+  --color-brown: #6b4423;
+  --color-brown-dark: #1c1917;
 
   /* ===== 로그인·회원가입 새 디자인 색 ===== */
   /* 페이지 배경 */
-  --color-ivory: #fdfbf8;
+  --color-ivory: #fafaf9;
   /* 입력창 배경 */
-  --color-sand: #f7f1e8;
+  --color-sand: #f5f4f3;
   /* 뒤로가기, 로그인 하기, 가입하기 버튼 */
-  --color-cocoa: #6f5233;
+  --color-cocoa: #6b4423;
   /* 인증 요청 버튼 */
-  --color-chestnut: #744528;
+  --color-chestnut: #6b4423;
   /* 입력창 안내 글자(placeholder) */
-  --color-caramel: #9b5f32;
+  --color-caramel: #57534e;
   /* 하단 로그인/회원가입 링크 */
-  --color-latte: #b89d8d;
+  --color-latte: #a8a29e;
   /* 제목, 라벨 */
-  --color-ink: #0a0908;
+  --color-ink: #1c1917;
 
   /* 에러 메시지 (새 디자인 색으로 변경) */
   --color-error: #ef5154;
 
   /* ===== 메인·축제 페이지 색 (develop에서 추가) ===== */
-  --color-wagle-paper: #fdfbf8;
-  --color-wagle-cream: #f7f1e8;
-  --color-wagle-brown: #6f5233;
-  --color-wagle-brown-dark: #644024;
-  --color-wagle-taupe: #987b5f;
-  --color-wagle-muted: #988060;
-  --color-wagle-line: #ddc8ba;
-  --color-wagle-gold: #ffd081;
+  --color-wagle-paper: #fafaf9;
+  --color-wagle-cream: #ffffff;
+  --color-wagle-brown: #6b4423;
+  --color-wagle-brown-dark: #1c1917;
+  --color-wagle-taupe: #6b4423;
+  --color-wagle-muted: #57534e;
+  --color-wagle-line: #e7e5e4;
+  --color-wagle-gold: #6b4423;
   /* 배너 큰 제목 */
-  --color-wagle-title: #775528;
+  --color-wagle-title: #1c1917;
   /* 공연 장르 배경 */
-  --color-wagle-butter: #f4e5bc;
+  --color-wagle-butter: #f5f4f3;
   /* 공연 팀 이름 */
-  --color-wagle-clay: #9d7762;
+  --color-wagle-clay: #57534e;
   /* 사이드바 하위 메뉴 (포스터 보러가기, 2학년, 공연 정보 등) */
-  --color-wagle-fawn: #b59c81;
+  --color-wagle-fawn: #a8a29e;
   /* 체육대회 대진표 판 배경 */
-  --color-wagle-mist: #f0eae4;
+  --color-wagle-mist: #fafaf9;
   /* 대진표 연결선·경기 칸 테두리 (이미지에서 뽑은 임시 값, 피그마 값 확인 필요) */
-  --color-wagle-stone: #d1cac1;
+  --color-wagle-stone: #e7e5e4;
   /* 대진표 스크롤바 바탕 */
-  --color-wagle-wheat: #e4ceaf;
+  --color-wagle-wheat: #f5f4f3;
 
   /* ===== 새 시안(wagle-design) 색: wg- 로 시작 ===== */
   /* 기본 글자, 메뉴 글자 */
-  --color-wg-text: #2b1a0f;
+  --color-wg-text: #1c1917;
   /* 주 갈색: 메인 버튼, 제목, 링크, 선택된 메뉴 글자 */
-  --color-wg-primary: #7a4320;
+  --color-wg-primary: #6b4423;
   /* 진한 갈색 카드 배경 (지금 무대) */
-  --color-wg-primary-dark: #693617;
+  --color-wg-primary-dark: #6b4423;
   /* 작은 위 제목 (관리자, 동백제) */
-  --color-wg-accent: #9c5825;
+  --color-wg-accent: #6b4423;
   /* 보조 글자, 설명, placeholder */
-  --color-wg-sub: #5f5a55;
+  --color-wg-sub: #57534e;
   /* 헤더 아래 선, 사이드바 구분선 */
-  --color-wg-line: #eedfd0;
+  --color-wg-line: #e7e5e4;
   /* 카드, 입력창 테두리 */
-  --color-wg-border: #ddd8d3;
+  --color-wg-border: #e7e5e4;
   /* 흰 버튼 테두리 (공연 순서, 로그아웃) */
-  --color-wg-outline: #dfc7b0;
+  --color-wg-outline: #e7e5e4;
   /* 선택된 칩 테두리 */
-  --color-wg-outline-active: #e5cfb9;
+  --color-wg-outline-active: #e7e5e4;
   /* 배지 배경, 선택된 메뉴 배경, 내 채팅 말풍선 */
-  --color-wg-tint: #fdf3e6;
+  --color-wg-tint: #6b442314;
   /* 상대 채팅 말풍선, 동그란 프로필 배경 */
-  --color-wg-gray: #f5f3f1;
+  --color-wg-gray: #f5f4f3;
   /* 선택할 수 없는 칸 (사용 중) */
   --color-wg-disabled: #f1efec;
   /* 진한 카드 위 강조 글자 (지금 무대) */
-  --color-wg-gold: #f5c890;
+  --color-wg-gold: #f5f4f3;
   /* 삭제 버튼 글자 */
   --color-wg-danger: #b3301f;
 
   /* 새 시안 글꼴: 기본 글자(Pretendard), 큰 제목(Fredoka) */
-  --font-wg-body: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
-  --font-wg-display: 'Fredoka', 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif;
+  --font-wg-body: 'Noto Sans KR', sans-serif;
+  --font-wg-display: 'Noto Sans KR', sans-serif;
 
   /* 새 시안 둥근 모서리 (8px은 rounded-lg, 12px은 rounded-xl 기본값을 씀) */
   --radius-wg-badge: 5px;
   --radius-wg-btn: 7px;
 
   /* 글꼴, 그림자 (develop에서 추가) */
-  --font-display: 'Fredoka', 'Inter', sans-serif;
+  --font-display: 'Noto Sans KR', 'Inter', sans-serif;
   --font-kr: 'Noto Sans KR', 'Inter', sans-serif;
   --shadow-card: 0 8px 24px #41280f14;
   --shadow-auth: -2px -2px 7px #ffffffb8, 4px 4px 5px #3d2e1f3b;
@@ -111,9 +109,8 @@
   body {
     margin: 0;
     min-width: 320px;
-    /* 새 시안 기본값: Pretendard 글꼴, 흰 배경, 글자 #2B1A0F (토큰 값을 그대로 씀) */
     font-family: var(--font-wg-body);
-    background: var(--color-white);
+    background: var(--color-wagle-paper);
     color: var(--color-wg-text);
     -webkit-font-smoothing: antialiased;
   }
@@ -124,7 +121,7 @@
     font: inherit;
   }
   ::selection {
-    background: #ddc8ba;
-    color: #49351f;
+    background: #6b442314;
+    color: #1c1917;
   }
 }

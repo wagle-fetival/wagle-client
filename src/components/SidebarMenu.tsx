@@ -13,12 +13,12 @@ type SidebarFrameProps = {
 }
 
 // 사이드바 틀
-// 넓은 화면: 폭 224px, 오른쪽 선, 묶음 사이 26px / 좁은 화면: 아래 선, 가로로 밀어서 보기
+// 넓은 화면: 폭 240px, 오른쪽 선, 묶음 사이 28px / 좁은 화면: 아래 선, 가로로 밀어서 보기
 export function SidebarFrame({ label, children }: SidebarFrameProps) {
   return (
     <nav
       aria-label={label}
-      className="flex gap-0.5 overflow-x-auto border-b border-wg-line bg-white px-3 py-2 font-wg-body text-sm text-wg-text lg:w-56 lg:shrink-0 lg:flex-col lg:gap-6.5 lg:overflow-visible lg:border-r lg:border-b-0 lg:px-4 lg:py-7.5"
+      className="flex gap-0.5 overflow-x-auto border-b border-wg-line bg-white px-3 py-2 font-wg-body text-sm text-wg-text lg:w-60 lg:shrink-0 lg:flex-col lg:gap-7 lg:overflow-visible lg:border-r lg:border-b-0 lg:px-5 lg:py-8"
     >
       {children}
     </nav>
@@ -34,7 +34,7 @@ type MenuGroupProps = {
 export function MenuGroup({ title, children }: MenuGroupProps) {
   return (
     <div className="flex shrink-0 gap-0.5 lg:flex-col">
-      <div className="hidden px-3 pb-1.25 text-[13px] font-medium text-wg-sub lg:block">
+      <div className="hidden px-3 pb-1.5 text-xs font-medium text-[#a8a29e] lg:block">
         {title}
       </div>
       {children}
@@ -63,7 +63,6 @@ export function MenuLink({ to, label, isActive = false }: MenuLinkProps) {
 }
 
 // 아직 페이지가 없는 메뉴: 흐리게 자리만 보여주고 눌리지 않음
-// TODO: 팀원이 페이지를 만들면 MenuLink로 바꾸기
 export function ComingSoon({ label }: { label: string }) {
   return (
     <span aria-disabled="true" className={`${ITEM_STYLE} cursor-default font-medium opacity-50`}>

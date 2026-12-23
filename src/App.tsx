@@ -5,6 +5,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import DongbaekPage from './pages/DongbaekPage'
+import BoothDetailPage from './pages/BoothDetailPage'
+import ChatPage from './pages/ChatPage'
 import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
 import MyPage from './pages/MyPage'
@@ -25,6 +27,8 @@ function App() {
 
         {/* 동백제 메인 페이지 (?grade=1 처럼 학년을 고를 수 있음) */}
         <Route path="/dongbaek" element={<DongbaekPage />} />
+        <Route path="/dongbaek/booths/:boothId" element={<BoothDetailPage />} />
+        <Route path="/chat" element={<ChatPage />} />
 
         {/* 동백제 공연정보 페이지 */}
         <Route path="/performances" element={<PerformancesPage />} />

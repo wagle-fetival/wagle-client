@@ -22,7 +22,7 @@ function FestivalLayout({ festival, sidebar, children }: FestivalLayoutProps) {
         {sidebar}
 
         {/* min-w-0: 내용이 길어도 화면 밖으로 넘치지 않게 함 */}
-        <main className="mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-[5%] pb-28 lg:px-14">
+        <main className="mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-[5%] pb-28 lg:px-12 lg:pt-10 lg:pb-10">
           {children}
         </main>
       </div>
