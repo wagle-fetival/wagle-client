@@ -1,0 +1,120 @@
+name: CD
+
+on:
+  push:
+    branches: [develop]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-client
+  cancel-in-progress: false
+
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          VITE_API_URL: https://wagle-api.https.gsmsv.site
+
+  deploy:
+    needs: build-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets
+        env:
+          H: ${{ secrets.SSH_HOST }}
+          P: ${{ secrets.SSH_PORT }}
+          U: ${{ secrets.SSH_USER }}
+          W: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          for v in H P U W; do
+            if [ -z "${!v}" ]; then
+              echo "::error::SSH secret이 비어 있습니다 ($v)"
+              exit 1
+            fi
+          done
+
+      - name: Deploy to school server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          timeout: 60s
+          command_timeout: 15m
+          script: |
+            set -euo pipefail
+
+            APP_DIR=~/wagle-client
+            REPO=https://github.com/${{ github.repository }}.git
+            BRANCH=develop
+            IMAGE=wagle-client
+
+            if ! sudo -n true 2>/dev/null; then
+              echo "sudo가 비밀번호를 요구합니다. 배포 중단"
+              exit 1
+            fi
+
+            if [ ! -d "$APP_DIR/.git" ]; then
+              git clone -b "$BRANCH" "$REPO" "$APP_DIR"
+            fi
+            cd "$APP_DIR"
+            git fetch origin "$BRANCH"
+            git checkout -f "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+            echo "배포 커밋: $(git log -1 --oneline)"
+
+            if [ ! -f .env ]; then
+              echo "VITE_API_URL=https://wagle-api.https.gsmsv.site" > .env
+            fi
+            sed -i 's/\r$//' .env
+
+            HAS_PREV=false
+            if sudo docker image inspect "$IMAGE:latest" >/dev/null 2>&1; then
+              sudo docker tag "$IMAGE:latest" "$IMAGE:previous"
+              HAS_PREV=true
+            fi
+
+            sudo docker compose build client
+            sudo docker compose up -d --force-recreate client
+
+            OK=false
+            for i in $(seq 1 12); do
+              CODE=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:10000/ || true)
+              if [ "$CODE" = "200" ]; then
+                OK=true
+                echo "응답 확인 (HTTP $CODE)"
+                break
+              fi
+              echo "대기 중... ($i/12)"
+              sleep 5
+            done
+
+            if [ "$OK" != "true" ]; then
+              sudo docker logs wagle-client --tail 50 || true
+              if [ "$HAS_PREV" = "true" ]; then
+                echo "== 이전 버전으로 롤백 =="
+                sudo docker tag "$IMAGE:previous" "$IMAGE:latest"
+                sudo docker compose up -d --no-build --force-recreate client
+              fi
+              exit 1
+            fi
+
+            sudo docker image prune -f
+            sudo docker builder prune -f --filter until=168h
+            sudo docker ps

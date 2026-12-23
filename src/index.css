@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+/* --color-이름 으로 적으면 bg-이름, text-이름, border-이름 클래스가 자동으로 생김 */
+@theme {
+  /* ===== 팔레트 색 (다른 페이지용으로 유지) ===== */
+  --color-cream: #fff6e9;
+  --color-butter: #f7e6c6;
+  --color-honey: #f8c66d;
+  --color-brown: #8b5e3c;
+  --color-brown-dark: #5a3a24;
+
+  /* ===== 로그인·회원가입 새 디자인 색 ===== */
+  /* 페이지 배경 */
+  --color-ivory: #fdfbf8;
+  /* 입력창 배경 */
+  --color-sand: #f7f1e8;
+  /* 뒤로가기, 로그인 하기, 가입하기 버튼 */
+  --color-cocoa: #6f5233;
+  /* 인증 요청 버튼 */
+  --color-chestnut: #744528;
+  /* 입력창 안내 글자(placeholder) */
+  --color-caramel: #9b5f32;
+  /* 하단 로그인/회원가입 링크 */
+  --color-latte: #b89d8d;
+  /* 제목, 라벨 */
+  --color-ink: #0a0908;
+
+  /* 에러 메시지 (새 디자인 색으로 변경) */
+  --color-error: #ef5154;
+
+  /* ===== 메인·축제 페이지 색 (develop에서 추가) ===== */
+  --color-wagle-paper: #fdfbf8;
+  --color-wagle-cream: #f7f1e8;
+  --color-wagle-brown: #6f5233;
+  --color-wagle-brown-dark: #644024;
+  --color-wagle-taupe: #987b5f;
+  --color-wagle-muted: #988060;
+  --color-wagle-line: #ddc8ba;
+  --color-wagle-gold: #ffd081;
+  /* 배너 큰 제목 */
+  --color-wagle-title: #775528;
+  /* 공연 장르 배경 */
+  --color-wagle-butter: #f4e5bc;
+  /* 공연 팀 이름 */
+  --color-wagle-clay: #9d7762;
+
+  /* 글꼴, 그림자 (develop에서 추가) */
+  --font-display: 'Fredoka', 'Inter', sans-serif;
+  --font-kr: 'Noto Sans KR', 'Inter', sans-serif;
+  --shadow-card: 0 8px 24px #41280f14;
+  --shadow-auth: -2px -2px 7px #ffffffb8, 4px 4px 5px #3d2e1f3b;
+}
+
+/* 전체 기본 스타일: base에 넣어야 text-sm 같은 Tailwind 클래스가 우선 적용됨 */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    min-width: 320px;
+    font-family: 'Inter', 'Noto Sans KR', sans-serif;
+    background: #fdfbf8;
+    color: #6f5233;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  ::selection {
+    background: #ddc8ba;
+    color: #49351f;
+  }
+}
