@@ -1,33 +1,32 @@
 import { Link } from 'react-router-dom'
 
 import AuthLayout from '../components/AuthLayout'
+import DataGsmButton from '../components/DataGsmButton'
 import { useDataGsmLogin } from '../hooks/useDataGsmLogin'
 
-// 로그인 화면 (시안 Login.html): DataGSM 로그인만 있음
+// 로그인 화면: 가운데 와글 로고 + 한 줄 소개 + DataGSM 로그인 버튼
 // 로그인 기록(markLoggedIn)은 DataGSM에서 돌아오는 OAuthCallbackPage에서 남김
 function LoginPage() {
   const { error, isRedirecting, startLogin } = useDataGsmLogin()
 
   return (
     <AuthLayout
-      title="로그인"
-      description={
-        <>
-          DataGSM 계정으로 와글을 시작하세요.
-          <br />
-          따로 회원가입하지 않아도 돼요.
-        </>
+      header={
+        // 헤더와 같은 로고 이미지를 크게, 제목(h1) 역할은 로고가 맡음
+        <div className="flex flex-col items-center gap-3 text-center">
+          <h1>
+            <img src="/logo.png" alt="와글" className="h-12 w-auto" />
+          </h1>
+          <p className="text-[15px] leading-[1.6] text-wg-sub">GSM 축제를 한곳에서</p>
+        </div>
       }
     >
-      {/* DataGSM 로그인 버튼: 갈색으로 꽉 찬 버튼, 요청 중에는 눌리지 않게 막음 */}
-      <button
-        type="button"
+      {/* DataGSM 로그인 버튼: 요청 중에는 눌리지 않게 막음 (로직 그대로) */}
+      <DataGsmButton
+        label="DataGSM으로 로그인"
+        isRedirecting={isRedirecting}
         onClick={startLogin}
-        disabled={isRedirecting}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-wg-btn bg-wg-primary px-4.75 font-semibold text-white disabled:opacity-50"
-      >
-        {isRedirecting ? 'DataGSM으로 이동 중...' : 'DataGSM으로 로그인'}
-      </button>
+      />
 
       {/* 로그인 주소를 못 받았을 때: 실패 화면과 같은 빨간 테두리 상자 */}
       {error && (

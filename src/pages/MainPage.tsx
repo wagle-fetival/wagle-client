@@ -192,7 +192,7 @@ function HomePage() {
             to="/performances"
             className="inline-flex min-h-11 items-center justify-center rounded-wg-btn border border-wg-outline bg-white px-5.5 font-semibold whitespace-nowrap text-wg-primary"
           >
-            공연 순서
+            공연 팀 보기
           </Link>
         </div>
       </section>
