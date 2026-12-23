@@ -6,6 +6,7 @@ import { ApiError } from '../apis/client'
 import { login } from '../apis/user'
 import AuthLayout from '../components/AuthLayout'
 import Input from '../components/Input'
+import { markLoggedIn } from '../utils/auth'
 
 type LoginErrors = {
   email?: string
@@ -54,6 +55,7 @@ function LoginPage() {
     setIsLoading(true)
     try {
       await login(email, password)
+      markLoggedIn()
       // 메인으로 이동 (replace: 뒤로가기를 눌러도 로그인 화면으로 돌아오지 않게 함)
       navigate('/', { replace: true })
     } catch (error) {
