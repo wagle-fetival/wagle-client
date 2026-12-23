@@ -10,7 +10,6 @@ import MainPage from './pages/MainPage'
 import PerformancesPage from './pages/PerformancesPage'
 import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import SignupPage from './pages/SignupPage'
-<<<<<<< HEAD
 import EventBoothPage from './pages/festival/EventBoothPage'
 import PerformanceEditPage from './pages/festival/PerformanceEditPage'
 import BoothPosterPage from './pages/festival/BoothPosterPage'
