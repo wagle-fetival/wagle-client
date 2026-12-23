@@ -10,6 +10,7 @@ import MainPage from './pages/MainPage'
 import PerformancesPage from './pages/PerformancesPage'
 import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import SignupPage from './pages/SignupPage'
+import SportsPage from './pages/SportsPage'
 
 function App() {
   return (
@@ -24,6 +25,9 @@ function App() {
         {/* 동백제 공연정보 페이지 */}
         <Route path="/performances" element={<PerformancesPage />} />
         <Route path="/performance-apply" element={<PerformanceApplyPage />} />
+
+        {/* 체육대회 메인 페이지 (종목별 대진표) */}
+        <Route path="/sports" element={<SportsPage />} />
 
         {/* 로그인, 회원가입 페이지 */}
         <Route path="/login" element={<LoginPage />} />

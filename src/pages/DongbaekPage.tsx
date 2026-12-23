@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 
 import BoothSection from '../components/BoothSection'
 import FestivalLayout from '../components/FestivalLayout'
+import FestivalSidebar from '../components/FestivalSidebar'
 import Hero from '../components/Hero'
 import type { Grade } from '../types/booth'
 
@@ -15,7 +16,10 @@ function DongbaekPage() {
   const grade = toGrade(searchParams.get('grade'))
 
   return (
-    <FestivalLayout active={grade ? (`grade-${grade}` as const) : 'booths'}>
+    <FestivalLayout
+      festival="dongbaek"
+      sidebar={<FestivalSidebar active={grade ? `grade-${grade}` : 'booths'} />}
+    >
       <Hero title="동백제" subtitle="GSM 축제 - 학교 축제" />
       {/* key: 학년이 바뀌면 목록을 새로 만들어서 '불러오는 중'부터 다시 보여줌 */}
       <BoothSection key={grade ?? 'all'} grade={grade} />

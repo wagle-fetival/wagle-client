@@ -6,12 +6,12 @@ type HeaderProps = {
   active: Page // 지금 보고 있는 메뉴 (갈색으로 칠해짐)
 }
 
-// href: 누르면 갈 주소 (동백제는 별도 페이지, 나머지는 메인 안의 화면)
+// href: 누르면 갈 주소 (동백제·체육대회는 별도 페이지, 나머지는 메인 안의 화면)
 const navItems: { id: Page; label: string; href: string }[] = [
   { id: 'ape', label: 'Idea Festival', href: '/#ape' },
   { id: 'devfest', label: 'DevFest', href: '/#devfest' },
   { id: 'dongbaek', label: '동백제', href: '/dongbaek' },
-  { id: 'sports', label: '체육대회', href: '/#sports' },
+  { id: 'sports', label: '체육대회', href: '/sports' },
 ]
 
 // 여러 페이지가 같이 쓰는 상단 헤더: 로고 + 축제 메뉴 + 로그인/회원가입 + 마이페이지
