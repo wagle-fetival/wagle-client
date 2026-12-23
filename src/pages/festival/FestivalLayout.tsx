@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 
 const items = [
   ['booth', '이벤트 부스'],
-  ['apply', '공연 신청'],
   ['edit', '공연 신청 내용 수정'],
   ['poster', '부스 포스터 보기'],
 ]

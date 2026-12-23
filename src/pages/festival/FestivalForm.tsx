@@ -49,7 +49,7 @@ export default function FestivalForm({ edit = false }: { edit?: boolean }) {
           {edit ? '수정하기' : '신청하기'}
         </button>
         <Link
-          to="/festival/apply"
+          to={edit ? '/festival/booth' : '/'}
           className="rounded-full bg-[#f3e9dd] px-7 py-3 font-bold text-wagle-brown"
         >
           취소
