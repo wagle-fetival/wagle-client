@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
 import PerformancesPage from './pages/PerformancesPage'
+import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import SignupPage from './pages/SignupPage'
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
 
         {/* 동백제 공연정보 페이지 */}
         <Route path="/performances" element={<PerformancesPage />} />
+        <Route path="/performance-apply" element={<PerformanceApplyPage />} />
 
         {/* 로그인, 회원가입 페이지 */}
         <Route path="/login" element={<LoginPage />} />

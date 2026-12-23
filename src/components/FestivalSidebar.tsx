@@ -1,5 +1,6 @@
+import { Link, useLocation } from 'react-router-dom'
+
 // 아직 페이지가 없는 메뉴: 흐리게 자리만 보여주고 눌리지 않음
-// TODO: 팀원이 페이지를 만들면 Link로 바꾸기
 function ComingSoon({ label }: { label: string }) {
   return (
     <span aria-disabled="true" className="block px-3 py-1 opacity-50">
@@ -10,6 +11,8 @@ function ComingSoon({ label }: { label: string }) {
 
 // 동백제 왼쪽 메뉴 (hidden lg:block: 넓은 화면에서만 보임)
 function FestivalSidebar() {
+  const location = useLocation()
+  const isApply = location.pathname === '/performance-apply'
   return (
     <aside className="hidden w-56 shrink-0 border-r border-wagle-line px-5 py-16 font-semibold lg:block">
       <h2 className="text-lg font-bold">☰ 카테고리</h2>
@@ -30,13 +33,20 @@ function FestivalSidebar() {
           <p className="px-3 py-1">공연</p>
           <div className="pl-3 text-sm">
             {/* aria-current: 화면을 읽어주는 프로그램에 "지금 이 페이지"라고 알려줌 */}
-            <span
-              aria-current="page"
-              className="block rounded-full bg-wagle-taupe px-3 py-1 text-white"
+            <Link
+              to="/performances"
+              aria-current={!isApply ? 'page' : undefined}
+              className={`block rounded-full px-3 py-1 ${!isApply ? 'bg-wagle-taupe text-white' : ''}`}
             >
               공연 정보
-            </span>
-            <ComingSoon label="공연 신청하기" />
+            </Link>
+            <Link
+              to="/performance-apply"
+              aria-current={isApply ? 'page' : undefined}
+              className={`block rounded-full px-3 py-1 ${isApply ? 'bg-wagle-taupe text-white' : ''}`}
+            >
+              공연 신청하기
+            </Link>
           </div>
         </div>
 
