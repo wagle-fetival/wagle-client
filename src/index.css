@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+/* 새 시안 기본 글꼴 Pretendard (가변 굵기, 화면에 쓰인 글자만 나눠 받음) */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
 @import 'tailwindcss';
 
 /* --color-이름 으로 적으면 bg-이름, text-이름, border-이름 클래스가 자동으로 생김 */
@@ -52,6 +54,44 @@
   --color-wagle-stone: #d1cac1;
   /* 대진표 스크롤바 바탕 */
   --color-wagle-wheat: #e4ceaf;
+
+  /* ===== 새 시안(wagle-design) 색: wg- 로 시작 ===== */
+  /* 기본 글자, 메뉴 글자 */
+  --color-wg-text: #2b1a0f;
+  /* 주 갈색: 메인 버튼, 제목, 링크, 선택된 메뉴 글자 */
+  --color-wg-primary: #7a4320;
+  /* 진한 갈색 카드 배경 (지금 무대) */
+  --color-wg-primary-dark: #693617;
+  /* 작은 위 제목 (관리자, 동백제) */
+  --color-wg-accent: #9c5825;
+  /* 보조 글자, 설명, placeholder */
+  --color-wg-sub: #5f5a55;
+  /* 헤더 아래 선, 사이드바 구분선 */
+  --color-wg-line: #eedfd0;
+  /* 카드, 입력창 테두리 */
+  --color-wg-border: #ddd8d3;
+  /* 흰 버튼 테두리 (공연 순서, 로그아웃) */
+  --color-wg-outline: #dfc7b0;
+  /* 선택된 칩 테두리 */
+  --color-wg-outline-active: #e5cfb9;
+  /* 배지 배경, 선택된 메뉴 배경, 내 채팅 말풍선 */
+  --color-wg-tint: #fdf3e6;
+  /* 상대 채팅 말풍선, 동그란 프로필 배경 */
+  --color-wg-gray: #f5f3f1;
+  /* 선택할 수 없는 칸 (사용 중) */
+  --color-wg-disabled: #f1efec;
+  /* 진한 카드 위 강조 글자 (지금 무대) */
+  --color-wg-gold: #f5c890;
+  /* 삭제 버튼 글자 */
+  --color-wg-danger: #b3301f;
+
+  /* 새 시안 글꼴: 기본 글자(Pretendard), 큰 제목(Fredoka) */
+  --font-wg-body: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
+  --font-wg-display: 'Fredoka', 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif;
+
+  /* 새 시안 둥근 모서리 (8px은 rounded-lg, 12px은 rounded-xl 기본값을 씀) */
+  --radius-wg-badge: 5px;
+  --radius-wg-btn: 7px;
 
   /* 글꼴, 그림자 (develop에서 추가) */
   --font-display: 'Fredoka', 'Inter', sans-serif;
