@@ -44,6 +44,8 @@
   --color-wagle-butter: #f4e5bc;
   /* 공연 팀 이름 */
   --color-wagle-clay: #9d7762;
+  /* 사이드바 하위 메뉴 (포스터 보러가기, 2학년, 공연 정보 등) */
+  --color-wagle-fawn: #b59c81;
 
   /* 글꼴, 그림자 (develop에서 추가) */
   --font-display: 'Fredoka', 'Inter', sans-serif;

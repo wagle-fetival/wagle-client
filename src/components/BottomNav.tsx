@@ -4,12 +4,13 @@ type BottomNavProps = {
   active: Page // 지금 보고 있는 메뉴 (연한 갈색으로 표시)
 }
 
-const items: { id: Page; label: string }[] = [
-  { id: 'home', label: '홈' },
-  { id: 'devfest', label: 'DevFest' },
-  { id: 'ape', label: '아페' },
-  { id: 'dongbaek', label: '동백제' },
-  { id: 'mypage', label: 'MY' },
+// href: 누르면 갈 주소 (동백제는 별도 페이지, 나머지는 메인 안의 화면)
+const items: { id: Page; label: string; href: string }[] = [
+  { id: 'home', label: '홈', href: '/#home' },
+  { id: 'devfest', label: 'DevFest', href: '/#devfest' },
+  { id: 'ape', label: '아페', href: '/#ape' },
+  { id: 'dongbaek', label: '동백제', href: '/dongbaek' },
+  { id: 'mypage', label: 'MY', href: '/#mypage' },
 ]
 
 // 휴대폰·태블릿용 하단 메뉴 (lg:hidden: 넓은 화면에서는 숨김)
@@ -23,7 +24,7 @@ function BottomNav({ active }: BottomNavProps) {
       {items.map((item) => (
         <a
           key={item.id}
-          href={`/#${item.id}`}
+          href={item.href}
           className={active === item.id ? 'text-wagle-taupe' : 'text-wagle-brown'}
         >
           {item.label}
