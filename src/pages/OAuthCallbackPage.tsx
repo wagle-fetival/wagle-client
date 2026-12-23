@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { loginWithDataGsm } from '../apis/datagsm'
 import AuthLayout from '../components/AuthLayout'
 import type { User } from '../types/user'
+import { markLoggedIn } from '../utils/auth'
 import { toDataGsmErrorMessage } from '../utils/datagsmError'
 
 // 이미 보낸 로그인 요청을 code별로 기억 (컴포넌트 밖에 있어서 화면이 다시 만들어져도 유지됨)
@@ -40,6 +41,9 @@ function OAuthCallbackPage() {
     let ignore = false // 화면이 사라진 뒤에는 결과를 무시
     requestLoginOnce(code, state)
       .then(() => {
+        // 이메일 로그인과 똑같이 로그인 성공을 브라우저에 기록 → 헤더가 로그아웃 버튼으로 바뀜
+        // 서버 로그인은 이미 성공했으므로 화면이 사라졌어도(ignore) 기록은 남김
+        markLoggedIn()
         // 메인으로 이동 (replace: 뒤로가기로 이 화면에 다시 오지 않게 함)
         if (!ignore) navigate('/', { replace: true })
       })
