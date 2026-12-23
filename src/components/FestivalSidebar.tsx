@@ -1,4 +1,4 @@
-import { ComingSoon, MenuGroup, SidebarFrame, SubLink } from './SidebarMenu'
+import { ComingSoon, MenuGroup, MenuLink, SidebarFrame, SubLink } from './SidebarMenu'
 
 // 사이드바에서 선택될 수 있는 메뉴 이름
 export type SidebarItem =
@@ -14,7 +14,8 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
     <SidebarFrame label="동백제 메뉴">
       {/* /dongbaek 기본 화면(전체 부스)이면 '부스 보기' 제목을 선택 상태로 표시 */}
       <MenuGroup title="부스 보기" isActive={active === 'booths'}>
-        <ComingSoon label="포스터 보러가기" isSub />
+        {/* 팀원(#13)이 만든 부스 포스터 페이지 (팀원 틀을 써서 이 사이드바는 안 나옴 → 강조 없음) */}
+        <SubLink to="/festival/poster" label="포스터 보러가기" />
         {/* 학년별 부스: 주소의 grade 값으로 서버에 학년별 조회를 함 (부스 응답의 grade 필드) */}
         {([1, 2, 3] as const).map((grade) => (
           <SubLink
@@ -27,7 +28,7 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
       </MenuGroup>
 
       <MenuGroup title="공연">
-        <SubLink to="/performances" label="공연 정보" isActive={active === 'performances'} />
+        <SubLink to="/performances" label="공연   정보" isActive={active === 'performances'} />
         {/* 팀원(#24)이 만든 공연 신청 페이지 */}
         <SubLink
           to="/performance-apply"
@@ -36,7 +37,9 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
         />
       </MenuGroup>
 
-      <ComingSoon label="이벤트 부스" />
+      {/* 팀원(#13)이 만든 이벤트 부스 페이지 */}
+      <MenuLink to="/festival/booth" label="이벤트 부스" />
+      {/* 안내, 실시간 채팅: 아직 페이지가 없어서 흐리게 둠 */}
       <ComingSoon label="안내" />
       <ComingSoon label="실시간 채팅" />
     </SidebarFrame>
