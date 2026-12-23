@@ -10,7 +10,6 @@ import MainPage from './pages/MainPage'
 import OAuthCallbackPage from './pages/OAuthCallbackPage'
 import PerformancesPage from './pages/PerformancesPage'
 import PerformanceApplyPage from './pages/PerformanceApplyPage'
-import SignupPage from './pages/SignupPage'
 import EventBoothPage from './pages/festival/EventBoothPage'
 import PerformanceEditPage from './pages/festival/PerformanceEditPage'
 import BoothPosterPage from './pages/festival/BoothPosterPage'
@@ -33,9 +32,8 @@ function App() {
         {/* 체육대회 메인 페이지 (종목별 대진표) */}
         <Route path="/sports" element={<SportsPage />} />
 
-        {/* 로그인, 회원가입 페이지 */}
+        {/* 로그인 페이지 (DataGSM 로그인만 있음, 회원가입은 없음) */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
         {/* DataGSM 로그인 후 돌아오는 페이지 (백엔드에 등록된 주소라 바꾸면 안 됨) */}
         <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
 
