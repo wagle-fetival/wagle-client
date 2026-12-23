@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 // icon: 메뉴 이름 앞 그림 (체육대회 디자인). 안 적으면 그림 없음
 
 // 선택된 메뉴 스타일: 갈색 둥근 박스 + 흰 글자 (SubLink, MenuGroup 제목이 같이 씀)
-const ACTIVE_STYLE = 'rounded-full bg-wagle-taupe text-white'
+export const ACTIVE_STYLE = 'rounded-full bg-wagle-taupe text-white'
 
 type SidebarFrameProps = {
   label: string // 화면 읽기 프로그램에 알려줄 메뉴 이름 (예: 동백제 메뉴)
