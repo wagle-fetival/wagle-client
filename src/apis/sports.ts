@@ -30,5 +30,7 @@ const MOCK_BRACKETS: SportBracket[] = [
 ]
 
 // 체육대회 종목별 대진표 가져오기
-// TODO: 백엔드 API 나오면 findFestival('체육대회')로 축제 id를 찾고 api.get으로 바꾸기
+// TODO: 백엔드 API 나오면 findFestival('체육대회')로 축제 id를 찾고
+//       GET /api/festival/{festivalId}/brackets (api.get)로 바꾸기
+//       서버 응답의 칸 team도 팀 이름 글자라서 화면(Bracket.tsx)은 그대로 씀
 export const getBrackets = () => Promise.resolve(MOCK_BRACKETS)

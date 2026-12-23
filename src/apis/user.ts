@@ -4,9 +4,7 @@ import { api } from './client'
 // 내 정보 가져오기 (로그인했으면 200 + User, 아니면 401)
 export const getMe = () => api.get<User>('/api/users/me')
 
-// 이름 바꾸기: 서버는 이름을 nickname으로 받음 (한글 2~5자가 아니면 400 INVALID_NAME)
-export const updateMyName = (userId: number, name: string) =>
-  api.patch<User>(`/api/users/${userId}`, { nickname: name })
+// 이름은 DataGSM 로그인 때 실명으로 저장되고 실명제라서 화면에서 바꾸지 않음 (이름 수정 함수 없음)
 
 // 프로필 사진 올리기: 사진은 JSON이 아니라 FormData의 file 칸에 담아서 보냄
 export const uploadProfileImage = (file: File) => {

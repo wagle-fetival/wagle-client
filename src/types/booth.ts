@@ -5,6 +5,7 @@ export type Grade = 1 | 2 | 3
 export type Booth = {
   boothId: number
   festivalId: number
+  userId: number // 등록한 사람 번호 (내 정보 페이지에서 내 부스만 고를 때 씀)
   name: string // 부스 이름 (예: 라면가게)
   description: string // 부스 설명
   locationName: string | null // 위치 이름 (예: 1-1). 없으면 null

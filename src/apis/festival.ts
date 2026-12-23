@@ -1,4 +1,4 @@
-import type { Festival } from '../types/festival'
+import type { Festival, FestivalCreateRequest } from '../types/festival'
 import { checkArray } from '../utils/checkArray'
 import { api } from './client'
 
@@ -11,3 +11,7 @@ export const findFestival = async (name: string) => {
   const matched = festivals.filter((festival) => festival.name === name)
   return matched.sort((a, b) => b.year - a.year)[0] ?? null
 }
+
+// 축제 등록. body: { name, year, startDate, endDate, description, password }
+export const createFestival = (body: FestivalCreateRequest) =>
+  api.post<Festival>('/api/festival', body)

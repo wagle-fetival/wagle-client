@@ -1,88 +1,62 @@
 import type { Performance } from '../types/performance'
-import { formatTime } from '../utils/date'
-import { formatMinutesLeft, getStageDetail, getStageStatus, type StageStatus } from '../utils/stage'
 
 type PerformanceListProps = {
-  performances: Performance[] // 화면에 보여줄 공연들 (시간 순서로 정렬된 상태)
-  now: Date // 지금 시각 (상태 계산용)
+  performances: Performance[] // 보여줄 공연 팀 (순서 없이 받은 그대로)
 }
 
-// 가운데 점 모양: 끝남(회색 꽉 찬 점) / 공연 중(큰 갈색 점) / 예정(흰 점 + 갈색 테두리)
-const DOT_STYLE: Record<StageStatus['kind'], string> = {
-  ended: 'size-2.5 border-wg-outline bg-wg-outline',
-  live: 'size-3.5 border-wg-primary bg-wg-primary',
-  upcoming: 'size-2.5 border-wg-primary bg-white',
-}
+// 작은 이름표 (장르): 부스 카드 이름표와 같은 모양
+const BADGE =
+  'inline-flex h-5.75 items-center rounded-wg-badge bg-wg-tint px-2 text-[13px] font-semibold whitespace-nowrap text-wg-primary'
 
-// 오른쪽 상태 글자: 종료 / 지금 공연 중(배지) / N분 뒤
-function StatusLabel({ status }: { status: StageStatus }) {
-  if (status.kind === 'ended') {
-    return <span className="text-[13px] font-bold text-wg-sub">종료</span>
-  }
-  if (status.kind === 'live') {
-    return (
-      <span className="inline-flex h-5.75 items-center rounded-wg-badge bg-wg-tint px-2 text-[13px] font-semibold whitespace-nowrap text-wg-primary">
-        지금 공연 중
-      </span>
-    )
-  }
+// 장소 이름의 앞뒤 공백을 뺌. null이거나 빈 글자면 '' → 장소를 숨김 (예전 로직 그대로)
+const getLocation = (performance: Performance) => performance.locationName?.trim() ?? ''
+
+// 공연 팀 카드 목록 (부스 카드와 같은 모양): 넓으면 2칸, 좁으면 1칸
+function PerformanceList({ performances }: PerformanceListProps) {
   return (
-    <span className="text-[13px] font-bold whitespace-nowrap text-wg-primary">
-      {formatMinutesLeft(status.minutesLeft)} 뒤
-    </span>
-  )
-}
-
-// 오늘의 순서 (시안 Timeline.html): 시간 | 세로선·점 | 팀 이름·소개 + 상태
-function PerformanceList({ performances, now }: PerformanceListProps) {
-  return (
-    <ol>
-      {performances.map((performance, index) => {
-        const status = getStageStatus(performance, now)
-        const isEnded = status.kind === 'ended'
-        const isLast = index === performances.length - 1
-        const detail = getStageDetail(performance)
+    <ul className="grid gap-4.75 md:grid-cols-2">
+      {performances.map((performance) => {
+        const location = getLocation(performance)
 
         return (
-          // 세 칸: 시간 78px, 선 34px, 나머지
           <li
             key={performance.id}
-            className="grid grid-cols-[78px_34px_minmax(0,1fr)] items-center gap-1.75"
+            className="flex flex-col gap-3 rounded-xl border border-wg-border bg-white px-6 py-5.5"
           >
-            <time
-              dateTime={performance.startTime}
-              className={`text-xl font-bold tracking-[-0.01em] ${isEnded ? 'text-wg-sub' : 'text-wg-primary'}`}
-            >
-              {formatTime(performance.startTime)}
-            </time>
-
-            {/* 가운데: 점에서 아래로 이어지는 세로선 (마지막 공연은 선 없음) */}
-            <span
-              aria-hidden="true"
-              className="relative flex items-center justify-center self-stretch"
-            >
-              {!isLast && (
-                <span className="absolute top-1/2 left-1/2 -ml-px h-full w-0.5 bg-wg-line" />
-              )}
-              <span className={`relative rounded-full border-2 ${DOT_STYLE[status.kind]}`} />
-            </span>
-
-            {/* 오른쪽: 팀 이름·소개 + 상태 (좁으면 상태가 아래로 내려감) */}
-            <div className="flex flex-wrap items-center justify-between gap-x-4.25 gap-y-1.75 border-b border-wg-line py-4.25">
-              <div className="flex min-w-0 flex-col gap-0.75">
-                <h3
-                  className={`text-[15px] font-bold tracking-[-0.025em] ${isEnded ? 'text-wg-sub' : 'text-wg-text'}`}
-                >
-                  {performance.performer}
-                </h3>
-                {detail && <p className="text-[13px] text-wg-sub">{detail}</p>}
+            {/* 장르가 null이면 이름표를 숨김 */}
+            {performance.genre && (
+              <div className="flex flex-wrap gap-1.25">
+                <span className={BADGE}>{performance.genre}</span>
               </div>
-              <StatusLabel status={status} />
-            </div>
+            )}
+            <h3 className="text-[19px] font-bold tracking-[-0.01em] text-wg-primary">
+              {performance.performer}
+            </h3>
+            {/* 장소가 있을 때만: 위치 아이콘 + 장소 이름 */}
+            {location && (
+              <p className="flex items-center gap-1.25 text-wg-sub">
+                <svg
+                  aria-hidden="true"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="shrink-0"
+                >
+                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                  <circle cx="12" cy="9.5" r="2.5" />
+                </svg>
+                {location}
+              </p>
+            )}
           </li>
         )
       })}
-    </ol>
+    </ul>
   )
 }
 
