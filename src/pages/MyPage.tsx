@@ -1,12 +1,13 @@
 import { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 
-import { ApiError } from '../apis/client'
+import { ApiError, toServerUrl } from '../apis/client'
 import { deleteProfileImage, logout, updateMyName, uploadProfileImage } from '../apis/user'
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
 import Input from '../components/Input'
 import { useMe } from '../hooks/useMe'
+import { useMyItems } from '../hooks/useMyItems'
 import type { User } from '../types/user'
 import { isLoggedIn, markLoggedOut } from '../utils/auth'
 
@@ -14,14 +15,36 @@ const NAME_REGEX = /^[가-힣]{2,5}$/ // 이름 규칙: 한글 2~5자
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] // 올릴 수 있는 사진 형식
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024 // 5MB
 
-// 시안 흰 테두리 버튼 (사진 바꾸기, 삭제, 로그아웃)
+// 화면 문구 (프론트 검사와 서버 에러에서 같이 씀)
+const NAME_RULE = '한글 2~5자로 적어주세요.'
+const IMAGE_TYPE_RULE = 'jpg, png, webp 사진만 올릴 수 있어요.'
+const IMAGE_SIZE_RULE = '5MB 이하 사진만 올릴 수 있어요.'
+const LOGIN_EXPIRED = '로그인이 만료됐어요. 다시 로그인해 주세요.'
+const TRY_AGAIN = '잠시 후 다시 시도해주세요.'
+
+// 시안 흰 테두리 버튼 (사진 바꾸기, 삭제, 로그아웃, 목록의 수정·삭제)
 const OUTLINE_BUTTON =
   'inline-flex min-h-10.25 items-center justify-center gap-1.75 rounded-wg-btn border border-wg-outline bg-white px-3.5 font-semibold whitespace-nowrap disabled:opacity-50'
 
-// 서버 에러 → 화면 문구 (이름 규칙 위반만 따로, 나머지는 공통 문구)
-const toErrorMessage = (error: unknown) => {
-  if (error instanceof ApiError && error.code === 'INVALID_NAME') return '한글 2~5자로 적어주세요.'
-  return '잠시 후 다시 시도해주세요.'
+// 사진 올리기·삭제 에러 → 화면 문구
+// 413은 서버 앞단에서 JSON이 아닌 응답으로 올 수도 있어서 상태 코드로도 확인
+const toPhotoErrorMessage = (error: unknown) => {
+  if (error instanceof ApiError) {
+    if (error.code === 'FILE_TOO_LARGE' || error.status === 413) return IMAGE_SIZE_RULE
+    if (error.code === 'PROFILE_IMAGE_INVALID_TYPE') return IMAGE_TYPE_RULE
+    if (error.status === 401) return LOGIN_EXPIRED
+  }
+  return TRY_AGAIN
+}
+
+// 이름 저장 에러 → 화면 문구
+const toNameErrorMessage = (error: unknown) => {
+  if (error instanceof ApiError) {
+    if (error.code === 'INVALID_NAME') return NAME_RULE
+    if (error.code === 'FORBIDDEN' || error.status === 403) return '본인 계정만 수정할 수 있어요.'
+    if (error.status === 401) return LOGIN_EXPIRED
+  }
+  return TRY_AGAIN
 }
 
 // 내 정보 페이지 (시안 MyPage.html): /mypage
@@ -45,7 +68,7 @@ function MyPageContent() {
   // 로그인이 만료됐으면 로그인 화면으로
   if (state.status === 'unauthorized') return <Navigate to="/login" replace />
 
-  // 로그아웃: 헤더에 있던 코드 그대로 (서버 요청이 실패해도 로그인 기록은 지움)
+  // 로그아웃: 서버 요청이 실패해도 로그인 기록은 지움
   const handleLogout = async () => {
     try {
       await logout()
@@ -73,9 +96,13 @@ function MyPageContent() {
           </button>
         </div>
       )}
-      {state.status === 'success' && <ProfileSection user={state.user} onUserChange={setUser} />}
-
-      <MyItemsSection />
+      {state.status === 'success' && (
+        <>
+          <ProfileSection user={state.user} onUserChange={setUser} />
+          {/* 내 userId를 알아야 내 것만 고를 수 있어서 내 정보를 받은 뒤에 보여줌 */}
+          <MyItemsSection userId={state.user.userId} />
+        </>
+      )}
 
       {/* 맨 아래 버튼들 */}
       <div className="flex flex-wrap gap-2.5">
@@ -86,8 +113,8 @@ function MyPageContent() {
         >
           로그아웃
         </button>
-        {/* TODO: 관리자 페이지가 생기면 user.role이 관리자일 때만 "관리자 화면" 버튼 보여주기
-            (관리자 role 값은 백엔드에 확인 필요) */}
+        {/* TODO: 관리자 페이지가 생기면 user.role === 'ADMIN'일 때만 "관리자 화면" 버튼 보여주기
+            (백엔드 안내: 관리자는 'ADMIN', 일반 회원은 'USER') */}
       </div>
     </main>
   )
@@ -108,22 +135,21 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
   const [isSaving, setIsSaving] = useState(false)
   const [saved, setSaved] = useState(false) // "저장했어요" 표시
 
-  // 사진 고르면: 형식·크기 확인 → 서버에 올리기
+  // 사진 고르면: 형식·크기를 먼저 확인 → 서버에 올리기 (서버도 한 번 더 검사함)
   const handlePhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = '' // 같은 사진을 다시 골라도 onChange가 실행되게 비움
     if (!file) return
 
-    if (!IMAGE_TYPES.includes(file.type))
-      return setPhotoError('jpg, png, webp 사진만 올릴 수 있어요.')
-    if (file.size > MAX_IMAGE_SIZE) return setPhotoError('5MB 이하 사진만 올릴 수 있어요.')
+    if (!IMAGE_TYPES.includes(file.type)) return setPhotoError(IMAGE_TYPE_RULE)
+    if (file.size > MAX_IMAGE_SIZE) return setPhotoError(IMAGE_SIZE_RULE)
 
     setPhotoError(null)
     setIsPhotoBusy(true)
     try {
       onUserChange(await uploadProfileImage(file))
     } catch (error) {
-      setPhotoError(toErrorMessage(error))
+      setPhotoError(toPhotoErrorMessage(error))
     } finally {
       setIsPhotoBusy(false)
     }
@@ -135,17 +161,17 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
     try {
       onUserChange(await deleteProfileImage())
     } catch (error) {
-      setPhotoError(toErrorMessage(error))
+      setPhotoError(toPhotoErrorMessage(error))
     } finally {
       setIsPhotoBusy(false)
     }
   }
 
-  // 이름 저장: 앞뒤 공백을 빼고 규칙 확인 → 서버에 저장
+  // 이름 저장: 앞뒤 공백을 빼고 규칙 확인 → 서버에 저장 (서버는 nickname으로 받고 name으로 돌려줌)
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmed = name.trim()
-    if (!NAME_REGEX.test(trimmed)) return setNameError('한글 2~5자로 적어주세요.')
+    if (!NAME_REGEX.test(trimmed)) return setNameError(NAME_RULE)
 
     setIsSaving(true)
     try {
@@ -154,7 +180,7 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
       setName(updated.name)
       setSaved(true)
     } catch (error) {
-      setNameError(toErrorMessage(error))
+      setNameError(toNameErrorMessage(error))
     } finally {
       setIsSaving(false)
     }
@@ -166,8 +192,9 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
       {/* 왼쪽: 사진 */}
       <div className="flex flex-col items-center gap-3.5">
         {user.profileImage ? (
+          // 서버가 주는 경로(/uploads/...) 앞에 서버 주소를 붙여서 엶
           <img
-            src={user.profileImage}
+            src={toServerUrl(user.profileImage)}
             alt="프로필 사진"
             className="size-32.25 rounded-full object-cover"
           />
@@ -248,7 +275,7 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
           id="name"
           label="이름"
           value={name}
-          hint="한글 2~5자로 적어주세요."
+          hint={NAME_RULE}
           error={nameError}
           onChange={(event) => {
             setName(event.target.value)
@@ -280,19 +307,76 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
   )
 }
 
-// 내가 등록한 부스와 공연
-// TODO: 백엔드에 "내가 등록한 부스·공연" API가 생기면 목록 + 수정·삭제 버튼 연결하기
-// - 지금 명세에는 내 것만 주는 API가 없음 (GET /api/booths, /api/perfor 응답에 userId는 있음)
-// - 삭제는 등록할 때 정한 비밀번호를 body({ password })로 보내야 함
-function MyItemsSection() {
+// 내가 등록한 부스와 공연 (시안 MyPage.html 아래 목록)
+function MyItemsSection({ userId }: { userId: number }) {
+  const { state, retry } = useMyItems(userId)
+
   return (
     <section className="flex flex-col gap-1.75">
       <h2 className="text-xl font-bold tracking-[-0.01em] text-wg-primary">
         내가 등록한 부스와 공연
       </h2>
-      <p className="border-b border-wg-line py-4.25 text-wg-sub">
-        등록한 부스와 공연을 모아 보는 기능은 준비 중이에요.
-      </p>
+
+      {state.status === 'loading' && (
+        <p className="border-b border-wg-line py-4.25 text-wg-sub">목록을 불러오고 있어요...</p>
+      )}
+
+      {state.status === 'error' && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-wg-line py-4.25">
+          <p role="alert" className="text-wg-danger">
+            목록을 불러오지 못했어요.
+          </p>
+          <button type="button" onClick={retry} className={`${OUTLINE_BUTTON} text-wg-primary`}>
+            다시 시도
+          </button>
+        </div>
+      )}
+
+      {state.status === 'success' && state.items.length === 0 && (
+        <p className="border-b border-wg-line py-4.25 text-wg-sub">
+          아직 등록한 부스나 공연이 없어요.
+        </p>
+      )}
+
+      {state.status === 'success' && state.items.length > 0 && (
+        <ul>
+          {state.items.map((item) => (
+            // 한 줄: 왼쪽 큰 글자 + 이름·설명 + 수정·삭제 (좁으면 버튼이 아래로)
+            <li
+              key={item.key}
+              className="flex flex-wrap items-center gap-x-4.25 gap-y-3 border-b border-wg-line py-4.25"
+            >
+              <span className="min-w-12 shrink-0 text-[17px] leading-[1.1] font-bold tracking-[-0.01em] text-wg-primary">
+                {item.lead}
+              </span>
+              <div className="flex min-w-0 flex-[1_1_170px] flex-col gap-0.75">
+                <h3 className="text-base font-bold tracking-[-0.025em]">{item.title}</h3>
+                <p className="text-[13px] text-wg-sub">{item.detail}</p>
+              </div>
+              {/* TODO: 부스·공연 수정 페이지가 생기면 수정 버튼 연결하기
+                  (팀원의 /festival/edit는 id를 받지 않고 서버 요청도 없는 폼이라 아직 연결하지 않음)
+                  TODO: 삭제는 DELETE /api/booths/{id}, /api/perfor/{id}에 등록할 때 정한 비밀번호를
+                  { password }로 보내야 함 → 비밀번호 입력 화면을 만들면 연결하기 */}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled
+                  className={`${OUTLINE_BUTTON} px-4.75 text-wg-primary`}
+                >
+                  수정
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  className={`${OUTLINE_BUTTON} px-4.75 text-wg-danger`}
+                >
+                  삭제
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
