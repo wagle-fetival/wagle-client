@@ -5,11 +5,11 @@ import logoIcon from '../assets/logo-icon.svg'
 import logoText from '../assets/logo-text.svg'
 
 type AuthLayoutProps = {
-  title: string // 카드 제목 (로그인, 회원가입)
+  title: string // 카드 제목 (로그인, DataGSM 로그인)
   children: ReactNode // 카드 안에 들어갈 내용
 }
 
-// 로그인·회원가입 공통 틀: 배경 + 뒤로가기 + 로고 + 흰 카드
+// 로그인 화면·DataGSM 콜백 화면 공통 틀: 배경 + 뒤로가기 + 로고 + 흰 카드
 function AuthLayout({ title, children }: AuthLayoutProps) {
   const navigate = useNavigate()
 
