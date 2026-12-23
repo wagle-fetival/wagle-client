@@ -2,31 +2,38 @@ import type { ComponentProps, ReactNode } from 'react'
 
 type InputProps = ComponentProps<'input'> & {
   label: string
+  hint?: string // 입력창 아래 회색 안내 (에러가 있으면 에러를 대신 보여줌)
   error?: string
   action?: ReactNode // 입력창 오른쪽에 붙일 버튼 (없어도 됨)
 }
 
-function Input({ label, error, action, id, ...rest }: InputProps) {
+// 새 시안 입력창: 굵은 라벨 + 흰 입력칸(테두리 wg-border, 모서리 7px) + 안내 또는 에러
+function Input({ label, hint, error, action, id, ...rest }: InputProps) {
   return (
-    <div className="flex flex-col gap-2">
-      {/* 라벨: 진한 갈색 → 거의 검정(ink) */}
-      <label htmlFor={id} className="text-[13px] font-bold tracking-tight text-ink sm:text-sm">
+    <div className="flex min-w-0 flex-col gap-1.75">
+      <label htmlFor={id} className="text-[13px] font-bold">
         {label}
       </label>
 
-      {/* 입력창 + 오른쪽 버튼 */}
+      {/* 입력창 + 오른쪽 버튼 / 높이 42px, 클릭하면 갈색 테두리, 에러면 빨간 테두리 */}
       <div className="flex items-center gap-2">
-        {/* 배경 butter → sand, 안내 글자 caramel, 클릭하면 갈색 테두리 */}
         <input
           id={id}
-          className="h-11 w-full min-w-0 flex-1 rounded-xl border border-transparent bg-sand px-4 text-sm text-ink outline-none transition placeholder:text-caramel focus:border-latte focus:ring-4 focus:ring-latte/15"
+          aria-invalid={error ? true : undefined}
+          className={`min-h-10.5 w-full min-w-0 flex-1 rounded-wg-btn border bg-white px-3.5 py-2.5 text-sm text-wg-text outline-none placeholder:text-wg-sub focus:border-wg-primary ${error ? 'border-wg-danger' : 'border-wg-border'}`}
           {...rest}
         />
         {action}
       </div>
 
-      {/* 에러 메시지: 입력창 아래 오른쪽 */}
-      {error && <p className="text-right text-xs text-error">! {error}</p>}
+      {/* 에러가 있으면 빨간 에러, 없으면 회색 안내 */}
+      {error ? (
+        <p role="alert" className="text-[13px] text-wg-danger">
+          {error}
+        </p>
+      ) : (
+        hint && <p className="text-[13px] text-wg-sub">{hint}</p>
+      )}
     </div>
   )
 }

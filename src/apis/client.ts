@@ -45,12 +45,14 @@ function toApiError(status: number, body: unknown): ApiError {
 
 // 모든 API가 같이 쓰는 요청 함수
 async function request<T>(method: string, path: string, data?: unknown): Promise<T> {
+  // 파일(사진)은 FormData로 그대로 보냄. Content-Type은 브라우저가 알아서 정함 (직접 쓰면 안 됨)
+  const isForm = data instanceof FormData
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     credentials: 'include', // 로그인 쿠키(JSESSIONID)를 같이 보냄
     // 보낼 값이 있을 때만 JSON으로 바꿔서 보냄
-    headers: data === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: data === undefined ? undefined : JSON.stringify(data),
+    headers: data === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
+    body: data === undefined ? undefined : isForm ? data : JSON.stringify(data),
   })
 
   const body = await readBody(response)

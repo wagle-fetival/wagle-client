@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import DongbaekPage from './pages/DongbaekPage'
 import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
+import MyPage from './pages/MyPage'
 import OAuthCallbackPage from './pages/OAuthCallbackPage'
 import PerformancesPage from './pages/PerformancesPage'
 import PerformanceApplyPage from './pages/PerformanceApplyPage'
@@ -36,6 +37,8 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         {/* DataGSM 로그인 후 돌아오는 페이지 (백엔드에 등록된 주소라 바꾸면 안 됨) */}
         <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
+        {/* 내 정보 페이지 (로그인 안 됐으면 /login으로 보냄) */}
+        <Route path="/mypage" element={<MyPage />} />
 
         {/* 팀원(#13)이 만든 이벤트 부스, 공연 수정, 부스 포스터 페이지 */}
         <Route path="/festival/booth" element={<EventBoothPage />} />

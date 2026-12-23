@@ -7,7 +7,8 @@ function PerformanceApplyPage() {
   return (
     <div className="flex min-h-screen flex-col bg-wagle-paper text-wagle-brown">
       <Header active="dongbaek" />
-      <div className="flex flex-1">
+      {/* 좁은 화면에서는 가로 메뉴를 본문 위로 */}
+      <div className="flex flex-1 flex-col lg:flex-row">
         <FestivalSidebar active="performance-apply" />
         <main className="mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-[5%] py-12 pb-28 lg:px-14">
           <section className="rounded-[20px] bg-wagle-cream px-10 py-8">

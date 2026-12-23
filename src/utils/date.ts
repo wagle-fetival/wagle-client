@@ -2,10 +2,14 @@
 export const isToday = (dateTime: string) =>
   new Date(dateTime).toDateString() === new Date().toDateString()
 
-// 날짜 글자에서 시간만 꺼내기 (예: '14:00')
-export const formatTime = (dateTime: string) =>
+// 날짜에서 시간만 꺼내기 (예: '14:00'). 서버 글자와 Date 둘 다 받음
+export const formatTime = (dateTime: string | Date) =>
   new Date(dateTime).toLocaleTimeString('ko-KR', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   })
+
+// 날짜를 '12월 23일 수요일' 모양으로
+export const formatMonthDayWeekday = (date: Date) =>
+  date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })
