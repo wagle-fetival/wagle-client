@@ -4,14 +4,17 @@
 // Navigate: 다른 주소로 자동으로 이동시키는 컴포넌트
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
+import DongbaekPage from './pages/DongbaekPage'
 import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
 import PerformancesPage from './pages/PerformancesPage'
 import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import SignupPage from './pages/SignupPage'
+<<<<<<< HEAD
 import EventBoothPage from './pages/festival/EventBoothPage'
 import PerformanceEditPage from './pages/festival/PerformanceEditPage'
 import BoothPosterPage from './pages/festival/BoothPosterPage'
+import SportsPage from './pages/SportsPage'
 
 function App() {
   return (
@@ -20,9 +23,15 @@ function App() {
         {/* 메인 페이지 */}
         <Route path="/" element={<MainPage />} />
 
+        {/* 동백제 메인 페이지 (?grade=1 처럼 학년을 고를 수 있음) */}
+        <Route path="/dongbaek" element={<DongbaekPage />} />
+
         {/* 동백제 공연정보 페이지 */}
         <Route path="/performances" element={<PerformancesPage />} />
         <Route path="/performance-apply" element={<PerformanceApplyPage />} />
+
+        {/* 체육대회 메인 페이지 (종목별 대진표) */}
+        <Route path="/sports" element={<SportsPage />} />
 
         {/* 로그인, 회원가입 페이지 */}
         <Route path="/login" element={<LoginPage />} />
