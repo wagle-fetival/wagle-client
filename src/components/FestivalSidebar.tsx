@@ -1,7 +1,8 @@
 import { ComingSoon, MenuGroup, SidebarFrame, SubLink } from './SidebarMenu'
 
 // 사이드바에서 선택될 수 있는 메뉴 이름
-export type SidebarItem = 'booths' | 'grade-1' | 'grade-2' | 'grade-3' | 'performances'
+export type SidebarItem =
+  'booths' | 'grade-1' | 'grade-2' | 'grade-3' | 'performances' | 'performance-apply'
 
 type FestivalSidebarProps = {
   active: SidebarItem // 지금 보고 있는 메뉴 (갈색 배경으로 표시)
@@ -26,7 +27,12 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
 
       <MenuGroup title="공연">
         <SubLink to="/performances" label="공연 정보" isActive={active === 'performances'} />
-        <ComingSoon label="공연 신청하기" isSub />
+        {/* 팀원(#24)이 만든 공연 신청 페이지 */}
+        <SubLink
+          to="/performance-apply"
+          label="공연 신청하기"
+          isActive={active === 'performance-apply'}
+        />
       </MenuGroup>
 
       <ComingSoon label="이벤트 부스" />
