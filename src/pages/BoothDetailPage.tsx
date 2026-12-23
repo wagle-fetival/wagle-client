@@ -21,12 +21,12 @@ function BoothDetailPage() {
   const active = activeGrade ? (`grade-${activeGrade}` as const) : 'booths'
 
   return (
-    <FestivalLayout
-      festival="dongbaek"
-      sidebar={<FestivalSidebar active={active} />}
-    >
+    <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active={active} />}>
       <div className="flex flex-col gap-6 pb-8 text-sm break-keep text-wg-text">
-        <Link to={activeGrade ? `/dongbaek?grade=${activeGrade}` : '/dongbaek'} className="text-[13px] text-[#a8a29e] hover:text-wg-primary">
+        <Link
+          to={activeGrade ? `/dongbaek?grade=${activeGrade}` : '/dongbaek'}
+          className="text-[13px] text-[#a8a29e] hover:text-wg-primary"
+        >
           {activeGrade ? `${activeGrade}학년 부스` : '부스 보기'}
           {booth && `  /  ${booth.name}`}
         </Link>
@@ -40,7 +40,10 @@ function BoothDetailPage() {
         )}
 
         {state.status === 'error' && (
-          <div role="alert" className="rounded-2xl border border-wg-border bg-white px-6 py-12 text-center">
+          <div
+            role="alert"
+            className="rounded-2xl border border-wg-border bg-white px-6 py-12 text-center"
+          >
             <p className="font-semibold">부스 정보를 불러오지 못했어요.</p>
             <button
               type="button"
@@ -53,16 +56,25 @@ function BoothDetailPage() {
         )}
 
         {state.status === 'noFestival' && (
-          <div role="status" className="rounded-2xl border border-wg-border bg-white px-6 py-12 text-center text-wg-sub">
+          <div
+            role="status"
+            className="rounded-2xl border border-wg-border bg-white px-6 py-12 text-center text-wg-sub"
+          >
             동백제 부스 정보가 아직 준비되지 않았어요.
           </div>
         )}
 
         {state.status === 'success' && !booth && (
-          <div role="status" className="rounded-2xl border border-wg-border bg-white px-6 py-12 text-center">
+          <div
+            role="status"
+            className="rounded-2xl border border-wg-border bg-white px-6 py-12 text-center"
+          >
             <h1 className="text-2xl font-bold">부스를 찾을 수 없어요.</h1>
             <p className="mt-2 text-wg-sub">삭제되었거나 주소가 변경된 부스일 수 있어요.</p>
-            <Link to="/dongbaek" className="mt-5 inline-flex rounded-[10px] bg-wg-primary px-5 py-3 font-bold text-white">
+            <Link
+              to="/dongbaek"
+              className="mt-5 inline-flex rounded-[10px] bg-wg-primary px-5 py-3 font-bold text-white"
+            >
               부스 목록으로
             </Link>
           </div>
@@ -82,7 +94,9 @@ function BoothDetailPage() {
                     </span>
                   )}
                 </div>
-                <h1 className="text-4xl leading-[1.3] font-bold tracking-[-0.02em]">{booth.name}</h1>
+                <h1 className="text-4xl leading-[1.3] font-bold tracking-[-0.02em]">
+                  {booth.name}
+                </h1>
                 <p className="text-base text-wg-sub">{booth.description}</p>
                 <span className="inline-flex items-center gap-1.5 text-sm text-wg-sub">
                   <img src={locationIcon} alt="" aria-hidden="true" className="size-4" />
@@ -103,7 +117,9 @@ function BoothDetailPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <section className="min-h-[230px] rounded-2xl border border-wg-border bg-white p-6">
                 <h2 className="font-bold">부스 설명</h2>
-                <p className="mt-4 leading-6 text-wg-sub">{booth.description || '등록된 설명이 없어요.'}</p>
+                <p className="mt-4 leading-6 text-wg-sub">
+                  {booth.description || '등록된 설명이 없어요.'}
+                </p>
                 <div className="mt-5 flex flex-wrap gap-1.5">
                   {booth.categoryName && (
                     <span className="rounded-full bg-wg-gray px-2.5 py-1 text-[13px] text-wg-sub">
@@ -128,8 +144,13 @@ function BoothDetailPage() {
 
             <section className="rounded-2xl border border-wg-border bg-white p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="text-base font-bold">후기 <span className="ml-1 font-medium text-[#a8a29e]">0</span></h2>
-                <Link to="/login" className="rounded-[10px] bg-wg-primary px-4 py-2.5 font-bold text-white">
+                <h2 className="text-base font-bold">
+                  후기 <span className="ml-1 font-medium text-[#a8a29e]">0</span>
+                </h2>
+                <Link
+                  to="/login"
+                  className="rounded-[10px] bg-wg-primary px-4 py-2.5 font-bold text-white"
+                >
                   로그인하고 후기 쓰기
                 </Link>
               </div>

@@ -27,7 +27,11 @@ function Header({ active }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 h-[72px] border-b border-wg-line bg-white font-wg-body text-sm text-wg-text">
       <div className="flex h-full items-center justify-between gap-6 px-5 md:px-10">
-        <a href="/#home" aria-label="와글 메인" className="flex h-10 w-[104px] shrink-0 items-center">
+        <a
+          href="/#home"
+          aria-label="와글 메인"
+          className="flex h-10 w-[104px] shrink-0 items-center"
+        >
           <img src="/logo.png" alt="와글" className="h-10 w-[104px] object-contain" />
         </a>
 

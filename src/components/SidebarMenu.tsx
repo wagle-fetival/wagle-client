@@ -34,9 +34,7 @@ type MenuGroupProps = {
 export function MenuGroup({ title, children }: MenuGroupProps) {
   return (
     <div className="flex shrink-0 gap-0.5 lg:flex-col">
-      <div className="hidden px-3 pb-1.5 text-xs font-medium text-[#a8a29e] lg:block">
-        {title}
-      </div>
+      <div className="hidden px-3 pb-1.5 text-xs font-medium text-[#a8a29e] lg:block">{title}</div>
       {children}
     </div>
   )

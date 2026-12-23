@@ -1,13 +1,7 @@
 import { ComingSoon, MenuGroup, MenuLink, SidebarFrame } from './SidebarMenu'
 
 export type SidebarItem =
-  | 'booths'
-  | 'grade-1'
-  | 'grade-2'
-  | 'grade-3'
-  | 'performances'
-  | 'performance-apply'
-  | 'chat'
+  'booths' | 'grade-1' | 'grade-2' | 'grade-3' | 'performances' | 'performance-apply' | 'chat'
 
 type FestivalSidebarProps = { active: SidebarItem }
 

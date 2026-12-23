@@ -26,10 +26,16 @@ function ChatPage() {
           <span className="text-xs text-[#a8a29e]">미리보기 · 실시간 채팅 연결 준비 중</span>
         </div>
 
-        <section aria-label="실시간 채팅 미리보기" className="flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-2xl border border-wg-border bg-white">
+        <section
+          aria-label="실시간 채팅 미리보기"
+          className="flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-2xl border border-wg-border bg-white"
+        >
           <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto p-5 md:p-7">
             {messages.map((message) => (
-              <div key={`${message.time}-${message.text}`} className="flex max-w-full items-end gap-2">
+              <div
+                key={`${message.time}-${message.text}`}
+                className="flex max-w-full items-end gap-2"
+              >
                 <div
                   className={`flex max-w-full items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[15px] leading-[1.5] ${
                     message.hidden
@@ -37,7 +43,9 @@ function ChatPage() {
                       : `bg-wg-gray text-wg-text ${message.wide ? 'w-full md:max-w-[680px]' : ''}`
                   }`}
                 >
-                  {message.hidden && <img src={eyeOffIcon} alt="" aria-hidden="true" className="size-4 shrink-0" />}
+                  {message.hidden && (
+                    <img src={eyeOffIcon} alt="" aria-hidden="true" className="size-4 shrink-0" />
+                  )}
                   <span>{message.text}</span>
                 </div>
                 <time className="shrink-0 pb-0.5 text-xs text-[#a8a29e]">{message.time}</time>
