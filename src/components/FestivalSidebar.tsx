@@ -1,47 +1,53 @@
-import { ComingSoon, MenuGroup, MenuLink, SidebarFrame, SubLink } from './SidebarMenu'
+import { ComingSoon, MenuGroup, MenuLink, SidebarFrame } from './SidebarMenu'
 
 // 사이드바에서 선택될 수 있는 메뉴 이름
 export type SidebarItem =
   'booths' | 'grade-1' | 'grade-2' | 'grade-3' | 'performances' | 'performance-apply'
 
 type FestivalSidebarProps = {
-  active: SidebarItem // 지금 보고 있는 메뉴 (갈색 배경으로 표시)
+  active: SidebarItem // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
 }
 
-// 동백제 왼쪽 메뉴 (부품은 SidebarMenu.tsx에서 가져옴)
+// 동백제 왼쪽 메뉴 (부품은 SidebarMenu.tsx에서 가져옴, 묶음은 시안 DongHome.html을 따름)
 function FestivalSidebar({ active }: FestivalSidebarProps) {
   return (
     <SidebarFrame label="동백제 메뉴">
-      {/* /dongbaek 기본 화면(전체 부스)이면 '부스 보기' 제목을 선택 상태로 표시 */}
-      <MenuGroup title="부스 보기" isActive={active === 'booths'}>
+      <MenuGroup title="동백제">
+        {/* /dongbaek 기본 화면(전체 부스)이면 선택 표시 */}
+        <MenuLink to="/dongbaek" label="축제 홈" isActive={active === 'booths'} />
+      </MenuGroup>
+
+      <MenuGroup title="부스">
         {/* 팀원(#13)이 만든 부스 포스터 페이지 (팀원 틀을 써서 이 사이드바는 안 나옴 → 강조 없음) */}
-        <SubLink to="/festival/poster" label="포스터 보러가기" />
+        <MenuLink to="/festival/poster" label="포스터 보러가기" />
         {/* 학년별 부스: 주소의 grade 값으로 서버에 학년별 조회를 함 (부스 응답의 grade 필드) */}
         {([1, 2, 3] as const).map((grade) => (
-          <SubLink
+          <MenuLink
             key={grade}
             to={`/dongbaek?grade=${grade}`}
             label={`${grade}학년`}
             isActive={active === `grade-${grade}`}
           />
         ))}
+        {/* 팀원(#13)이 만든 이벤트 부스 페이지 */}
+        <MenuLink to="/festival/booth" label="이벤트 부스" />
       </MenuGroup>
 
       <MenuGroup title="공연">
-        <SubLink to="/performances" label="공연   정보" isActive={active === 'performances'} />
+        <MenuLink to="/performances" label="공연 정보" isActive={active === 'performances'} />
         {/* 팀원(#24)이 만든 공연 신청 페이지 */}
-        <SubLink
+        <MenuLink
           to="/performance-apply"
           label="공연 신청하기"
           isActive={active === 'performance-apply'}
         />
       </MenuGroup>
 
-      {/* 팀원(#13)이 만든 이벤트 부스 페이지 */}
-      <MenuLink to="/festival/booth" label="이벤트 부스" />
       {/* 안내, 실시간 채팅: 아직 페이지가 없어서 흐리게 둠 */}
-      <ComingSoon label="안내" />
-      <ComingSoon label="실시간 채팅" />
+      <MenuGroup title="소통과 기록">
+        <ComingSoon label="안내" />
+        <ComingSoon label="실시간 채팅" />
+      </MenuGroup>
     </SidebarFrame>
   )
 }

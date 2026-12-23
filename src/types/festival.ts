@@ -4,3 +4,14 @@ export type Festival = {
   name: string // 축제 이름 (예: 동백제)
   year: number // 열리는 해 (예: 2026)
 }
+
+// 화면에 보여줄 축제 일정 (메인 "다가오는 축제" 카드, 동백제 축제 홈 위쪽)
+// 서버 축제 응답에는 날짜·장소가 없어서 따로 둠 → utils/festivals.ts
+export type UpcomingFestival = {
+  name: string
+  intro: string // 한 줄 소개
+  href: string | null // 누르면 갈 페이지 (없으면 누르지 않음)
+  startDate: string | null // 'YYYY-MM-DD', 일정이 없으면 null
+  endDate?: string // 여러 날 열리면 마지막 날
+  place: string | null // 장소, 없으면 null
+}

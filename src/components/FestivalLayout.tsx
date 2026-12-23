@@ -11,12 +11,14 @@ type FestivalLayoutProps = {
 }
 
 // 축제 페이지 공통 틀: 헤더 + 왼쪽 메뉴 + 본문 + 모바일 하단 메뉴
+// 글자색(text-wagle-brown)은 아직 예전 디자인인 공연정보·체육대회 본문을 위해 그대로 둠
 function FestivalLayout({ festival, sidebar, children }: FestivalLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-wagle-paper text-wagle-brown">
+    <div className="flex min-h-screen flex-col bg-white text-wagle-brown">
       <Header active={festival} />
 
-      <div className="flex flex-1">
+      {/* 넓은 화면: 왼쪽 메뉴 + 본문 / 좁은 화면: 위 가로 메뉴 + 본문 */}
+      <div className="flex flex-1 flex-col lg:flex-row">
         {sidebar}
 
         {/* min-w-0: 내용이 길어도 화면 밖으로 넘치지 않게 함 */}
