@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { logout } from '../apis/user'
 import type { Page } from '../types/page'
@@ -20,6 +20,7 @@ const navItems: { id: Page; label: string }[] = [
 // 메뉴 주소를 /#이름 으로 적어야 메인이 아닌 페이지(/performances)에서도 메인으로 이동함
 // 메인은 hashchange 신호로 화면을 바꾸는데, Link는 이 신호를 안 보내서 a 태그를 사용
 function Header({ active }: HeaderProps) {
+  const navigate = useNavigate()
   const [loggedIn, setLoggedIn] = useState(() => isLoggedIn())
 
   useEffect(() => {
@@ -31,9 +32,13 @@ function Header({ active }: HeaderProps) {
   const handleLogout = async () => {
     try {
       await logout()
+    } catch (error) {
+      // 서버 요청이 실패해도 클라이언트 상태는 반드시 정리한다.
+      console.error('로그아웃 요청에 실패했어요.', error)
     } finally {
       markLoggedOut()
       setLoggedIn(false)
+      navigate('/', { replace: true })
     }
   }
 
