@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 // isDark: 하위 메뉴 글자를 진한 갈색으로 (체육대회 디자인). 안 적으면 연한 갈색 (동백제 디자인)
 // icon: 메뉴 이름 앞 그림 (체육대회 디자인). 안 적으면 그림 없음
 
-// 선택된 메뉴 스타일: 갈색 둥근 박스 + 흰 글자 (SubLink, MenuGroup 제목이 같이 씀)
+// 선택된 메뉴 스타일: 갈색 둥근 박스 + 흰 글자 (SubLink, MenuLink, MenuGroup 제목이 같이 씀)
 export const ACTIVE_STYLE = 'rounded-full bg-wagle-taupe text-white'
 
 type SidebarFrameProps = {
@@ -39,12 +39,12 @@ function MenuLabel({ icon, label }: { icon?: ReactNode; label: string }) {
 type SubLinkProps = {
   to: string
   label: string
-  isActive: boolean
+  isActive?: boolean // 안 적으면 선택 안 됨 (우리 사이드바가 안 나오는 팀원 페이지 링크용)
   isDark?: boolean
 }
 
 // 하위 메뉴 링크: 지금 메뉴면 갈색 배경 + 흰 글자
-export function SubLink({ to, label, isActive, isDark = false }: SubLinkProps) {
+export function SubLink({ to, label, isActive = false, isDark = false }: SubLinkProps) {
   const idleColor = isDark ? 'text-wagle-brown' : 'text-wagle-fawn'
   return (
     <Link
@@ -58,6 +58,26 @@ export function SubLink({ to, label, isActive, isDark = false }: SubLinkProps) {
   )
 }
 
+type MenuLinkProps = {
+  to: string
+  label: string
+  icon?: ReactNode
+  isActive?: boolean
+}
+
+// 위쪽 메뉴 링크 (하위 메뉴 없이 바로 이동): ComingSoon과 크기·위치는 같고, 흐리지 않고 눌림
+export function MenuLink({ to, label, icon, isActive = false }: MenuLinkProps) {
+  return (
+    <Link
+      to={to}
+      aria-current={isActive ? 'page' : undefined}
+      className={`block rounded-full px-3 py-1 ${isActive ? ACTIVE_STYLE : 'hover:text-wagle-taupe'}`}
+    >
+      <MenuLabel icon={icon} label={label} />
+    </Link>
+  )
+}
+
 type ComingSoonProps = {
   label: string
   isSub?: boolean // 하위 메뉴인지
@@ -66,7 +86,7 @@ type ComingSoonProps = {
 }
 
 // 아직 페이지가 없는 메뉴: 흐리게 자리만 보여주고 눌리지 않음
-// TODO: 팀원이 페이지를 만들면 Link로 바꾸기
+// TODO: 팀원이 페이지를 만들면 SubLink(하위 메뉴) 또는 MenuLink(위쪽 메뉴)로 바꾸기
 export function ComingSoon({ label, isSub = false, isDark = false, icon }: ComingSoonProps) {
   return (
     <span
