@@ -78,6 +78,8 @@ async function request<T>(method: string, path: string, data?: unknown): Promise
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, data?: unknown) => request<T>('POST', path, data),
+  // put: 값을 통째로 정할 때 (예: 응원 톡 잠금)
+  put: <T>(path: string, data?: unknown) => request<T>('PUT', path, data),
   patch: <T>(path: string, data?: unknown) => request<T>('PATCH', path, data),
   // 이 서버는 삭제할 때도 비밀번호를 body로 받아서 data를 보낼 수 있게 함
   delete: <T>(path: string, data?: unknown) => request<T>('DELETE', path, data),

@@ -1,5 +1,10 @@
+<<<<<<< HEAD
+import { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+=======
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+>>>>>>> origin/develop
 
 import { ApiError, toServerUrl } from '../apis/client'
 import { deleteProfileImage, logout, uploadProfileImage } from '../apis/user'
@@ -8,7 +13,7 @@ import Header from '../components/Header'
 import { useMe } from '../hooks/useMe'
 import { useMyItems } from '../hooks/useMyItems'
 import type { User } from '../types/user'
-import { isLoggedIn, markLoggedOut } from '../utils/auth'
+import { isAdmin, isLoggedIn, markLoggedOut } from '../utils/auth'
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] // 올릴 수 있는 사진 형식
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024 // 5MB
@@ -100,8 +105,33 @@ function MyPageContent() {
         >
           로그아웃
         </button>
+<<<<<<< HEAD
+        {/* 관리자(role이 ADMIN)일 때만 관리자 화면 버튼을 보여줌 */}
+        {state.status === 'success' && isAdmin(state.user) && (
+          <Link to="/admin" className={`${OUTLINE_BUTTON} px-4.75 text-wg-primary`}>
+            {/* 자물쇠 아이콘 (시안 MyPage.html) */}
+            <svg
+              aria-hidden="true"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="shrink-0"
+            >
+              <rect x="5" y="11" width="14" height="9" rx="2.5" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            관리자 화면
+          </Link>
+        )}
+=======
         {/* TODO: 관리자 페이지가 생기면 user.role === 'ADMIN'일 때만 "관리자 화면" 버튼 보여주기
             (백엔드 안내: 관리자는 'ADMIN', 일반 회원은 'USER') */}
+>>>>>>> origin/develop
       </div>
     </main>
   )

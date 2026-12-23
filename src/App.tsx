@@ -4,6 +4,8 @@
 // Navigate: 다른 주소로 자동으로 이동시키는 컴포넌트
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
+import AdminPage from './pages/AdminPage'
+import AdminRecordsPage from './pages/AdminRecordsPage'
 import DongbaekPage from './pages/DongbaekPage'
 import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
@@ -39,6 +41,10 @@ function App() {
         <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
         {/* 내 정보 페이지 (로그인 안 됐으면 /login으로 보냄) */}
         <Route path="/mypage" element={<MyPage />} />
+
+        {/* 관리자 페이지 (로그인 안 했으면 /login, 관리자가 아니면 /로 보냄 → AdminLayout) */}
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin/records" element={<AdminRecordsPage />} />
 
         {/* 팀원(#13)이 만든 이벤트 부스, 공연 수정, 부스 포스터 페이지 */}
         <Route path="/festival/booth" element={<EventBoothPage />} />
