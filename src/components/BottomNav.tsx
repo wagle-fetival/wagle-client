@@ -10,7 +10,7 @@ const items: { id: Page; label: string; href: string }[] = [
   { id: 'devfest', label: 'DevFest', href: '/#devfest' },
   { id: 'ape', label: '아페', href: '/#ape' },
   { id: 'dongbaek', label: '동백제', href: '/dongbaek' },
-  { id: 'mypage', label: 'MY', href: '/#mypage' },
+  { id: 'mypage', label: 'MY', href: '/mypage' },
 ]
 
 // 휴대폰·태블릿용 하단 메뉴 (lg:hidden: 넓은 화면에서는 숨김)
