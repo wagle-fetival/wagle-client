@@ -21,7 +21,10 @@ function Field({
 }
 export default function FestivalForm({ edit = false }: { edit?: boolean }) {
   return (
-    <form className="rounded-3xl bg-white p-6 shadow-card md:p-10">
+    <form
+      className="rounded-3xl bg-white p-6 shadow-card md:p-10"
+      onSubmit={(event) => event.preventDefault()}
+    >
       <h2 className="text-2xl font-bold text-wagle-brown">
         {edit ? '공연 신청 내용 수정' : '공연 신청'}
       </h2>

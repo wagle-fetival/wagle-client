@@ -23,7 +23,10 @@ function Field({
 
 export default function BoothForm() {
   return (
-    <form className="rounded-3xl bg-white p-6 shadow-card md:p-10">
+    <form
+      className="rounded-3xl bg-white p-6 shadow-card md:p-10"
+      onSubmit={(event) => event.preventDefault()}
+    >
       <h2 className="text-2xl font-bold text-wagle-brown">부스 신청</h2>
       <p className="mt-2 text-sm text-wagle-muted">
         부스 정보를 입력하고 신청 내용을 확인해주세요.
