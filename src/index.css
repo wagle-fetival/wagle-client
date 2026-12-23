@@ -84,6 +84,8 @@
   --color-wg-gold: #f5c890;
   /* 삭제 버튼 글자 */
   --color-wg-danger: #b3301f;
+  /* DataGSM 로그인 버튼 배경 (진한 회색) */
+  --color-wg-datagsm: #4a4a4a;
 
   /* 새 시안 글꼴: 기본 글자(Pretendard), 큰 제목(Fredoka) */
   --font-wg-body: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
