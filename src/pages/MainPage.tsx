@@ -4,8 +4,11 @@ import { Link } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
 import Hero from '../components/Hero'
+import type { UpcomingFestival } from '../types/festival'
 import type { Page } from '../types/page'
 import { formatFestivalDate, getDdayLabel } from '../utils/festivalDate'
+// 축제 일정 목록 (동백제 축제 홈 위쪽과 같이 씀)
+import { UPCOMING_FESTIVALS } from '../utils/festivals'
 
 // 동백제 화면의 탭 (부스 목록은 /dongbaek 페이지로 옮겨짐)
 type BoothView = 'register' | 'confirm'
@@ -18,50 +21,6 @@ type Application = {
   contact: string
   phone: string
 }
-
-// 메인 "다가오는 축제" 카드 한 장의 정보
-type UpcomingFestival = {
-  name: string
-  intro: string // 한 줄 소개
-  href: string | null // 누르면 갈 페이지 (없으면 누르지 않음)
-  startDate: string | null // 'YYYY-MM-DD', 일정이 없으면 null
-  endDate?: string // 여러 날 열리면 마지막 날
-  place: string | null // 장소, 없으면 null
-}
-
-// TODO: 백엔드 축제 API(GET /api/festival)에 날짜·장소가 생기면 그 값으로 바꾸기
-// 지금 응답에는 id, name, year만 있어서 시안(Main.html) 값을 그대로 적어 둠
-const upcomingFestivals: UpcomingFestival[] = [
-  {
-    name: '동백제',
-    intro: '부스와 공연이 함께 열리는 학교 축제',
-    href: '/dongbaek',
-    startDate: '2026-11-13',
-    place: '각 반 및 금봉관 2층 강당',
-  },
-  {
-    name: 'Idea Festival',
-    intro: '아이디어를 나누고 새로운 팀을 만나는 날',
-    href: null, // 아직 페이지 없음
-    startDate: '2026-12-29',
-    endDate: '2026-12-30',
-    place: '금봉관 2층 강당',
-  },
-  {
-    name: 'DevFest',
-    intro: '학생들의 프로젝트와 팀을 만나는 날',
-    href: null, // 아직 페이지 없음
-    startDate: null,
-    place: null,
-  },
-  {
-    name: '체육대회',
-    intro: '종목별 대진표로 함께 응원하는 날',
-    href: '/sports',
-    startDate: null,
-    place: null,
-  },
-]
 
 const devfestTeams = [
   ['Haribo', '홍보·기획팀'],
@@ -242,7 +201,7 @@ function HomePage() {
       <section className="flex flex-col gap-4.25">
         <h2 className="text-[19px] font-bold tracking-[-0.01em] text-wg-primary">다가오는 축제</h2>
         <ul className="grid gap-4.75 md:grid-cols-2">
-          {upcomingFestivals.map((festival) => (
+          {UPCOMING_FESTIVALS.map((festival) => (
             <li key={festival.name}>
               <FestivalCard festival={festival} />
             </li>
