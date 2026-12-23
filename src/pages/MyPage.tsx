@@ -1,22 +1,19 @@
-import { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 
 import { ApiError, toServerUrl } from '../apis/client'
-import { deleteProfileImage, logout, updateMyName, uploadProfileImage } from '../apis/user'
+import { deleteProfileImage, logout, uploadProfileImage } from '../apis/user'
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
-import Input from '../components/Input'
 import { useMe } from '../hooks/useMe'
 import { useMyItems } from '../hooks/useMyItems'
 import type { User } from '../types/user'
 import { isLoggedIn, markLoggedOut } from '../utils/auth'
 
-const NAME_REGEX = /^[가-힣]{2,5}$/ // 이름 규칙: 한글 2~5자
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] // 올릴 수 있는 사진 형식
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024 // 5MB
 
 // 화면 문구 (프론트 검사와 서버 에러에서 같이 씀)
-const NAME_RULE = '한글 2~5자로 적어주세요.'
 const IMAGE_TYPE_RULE = 'jpg, png, webp 사진만 올릴 수 있어요.'
 const IMAGE_SIZE_RULE = '5MB 이하 사진만 올릴 수 있어요.'
 const LOGIN_EXPIRED = '로그인이 만료됐어요. 다시 로그인해 주세요.'
@@ -32,16 +29,6 @@ const toPhotoErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) {
     if (error.code === 'FILE_TOO_LARGE' || error.status === 413) return IMAGE_SIZE_RULE
     if (error.code === 'PROFILE_IMAGE_INVALID_TYPE') return IMAGE_TYPE_RULE
-    if (error.status === 401) return LOGIN_EXPIRED
-  }
-  return TRY_AGAIN
-}
-
-// 이름 저장 에러 → 화면 문구
-const toNameErrorMessage = (error: unknown) => {
-  if (error instanceof ApiError) {
-    if (error.code === 'INVALID_NAME') return NAME_RULE
-    if (error.code === 'FORBIDDEN' || error.status === 403) return '본인 계정만 수정할 수 있어요.'
     if (error.status === 401) return LOGIN_EXPIRED
   }
   return TRY_AGAIN
@@ -120,20 +107,33 @@ function MyPageContent() {
   )
 }
 
-type ProfileSectionProps = {
-  user: User
-  onUserChange: (user: User) => void // 서버가 돌려준 새 회원 정보로 화면 바꾸기
+type InfoRowProps = {
+  label: string // 작은 굵은 제목 (예: 이름)
+  value: string // 보여줄 값
+  note?: string // 값 아래 회색 안내 (없으면 안 보임)
 }
 
-// 프로필: 왼쪽 사진 + 오른쪽 이름·이메일
+// 보기만 하는 정보 한 줄: 작은 제목 + 값 (+ 안내)
+function InfoRow({ label, value, note }: InfoRowProps) {
+  return (
+    <div className="flex flex-col gap-1.25">
+      <span className="text-[13px] font-bold">{label}</span>
+      <span className="text-[15px]">{value}</span>
+      {note && <span className="text-[13px] text-wg-sub">{note}</span>}
+    </div>
+  )
+}
+
+type ProfileSectionProps = {
+  user: User
+  onUserChange: (user: User) => void // 사진을 바꾼 뒤 서버가 돌려준 새 회원 정보로 화면 바꾸기
+}
+
+// 프로필: 왼쪽 사진 + 오른쪽 이름·이메일 (이름·이메일은 보기만)
 function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null) // 숨겨 둔 파일 선택 칸
   const [isPhotoBusy, setIsPhotoBusy] = useState(false)
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const [name, setName] = useState(user.name)
-  const [nameError, setNameError] = useState<string | undefined>()
-  const [isSaving, setIsSaving] = useState(false)
-  const [saved, setSaved] = useState(false) // "저장했어요" 표시
 
   // 사진 고르면: 형식·크기를 먼저 확인 → 서버에 올리기 (서버도 한 번 더 검사함)
   const handlePhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -167,29 +167,10 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
     }
   }
 
-  // 이름 저장: 앞뒤 공백을 빼고 규칙 확인 → 서버에 저장 (서버는 nickname으로 받고 name으로 돌려줌)
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const trimmed = name.trim()
-    if (!NAME_REGEX.test(trimmed)) return setNameError(NAME_RULE)
-
-    setIsSaving(true)
-    try {
-      const updated = await updateMyName(user.userId, trimmed)
-      onUserChange(updated)
-      setName(updated.name)
-      setSaved(true)
-    } catch (error) {
-      setNameError(toNameErrorMessage(error))
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
   return (
     // 넓으면 왼쪽·오른쪽 2칸, 좁으면 위아래로 (flex-wrap)
     <section className="flex flex-wrap items-start gap-x-10.25 gap-y-6.75">
-      {/* 왼쪽: 사진 */}
+      {/* 왼쪽: 사진 (그대로) */}
       <div className="flex flex-col items-center gap-3.5">
         {user.profileImage ? (
           // 서버가 주는 경로(/uploads/...) 앞에 서버 주소를 붙여서 엶
@@ -269,45 +250,18 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
         )}
       </div>
 
-      {/* 오른쪽: 이름, 이메일, 저장 (basis-80.75: 323px보다 좁아지면 아래 줄로) */}
-      <form onSubmit={handleSubmit} className="flex min-w-0 flex-1 basis-80.75 flex-col gap-4.75">
-        <Input
-          id="name"
-          label="이름"
-          value={name}
-          hint={NAME_RULE}
-          error={nameError}
-          onChange={(event) => {
-            setName(event.target.value)
-            setNameError(undefined)
-            setSaved(false)
-          }}
-        />
-        {/* 학교 이메일: DataGSM 계정이라 바꿀 수 없어서 글자로만 보여줌 */}
-        <div className="flex flex-col gap-1.25">
-          <span className="text-[13px] font-bold">학교 이메일</span>
-          <span>{user.email}</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="inline-flex min-h-10.25 items-center justify-center rounded-wg-btn bg-wg-primary px-4.75 font-semibold whitespace-nowrap text-white disabled:opacity-50"
-          >
-            {isSaving ? '저장 중...' : '저장하기'}
-          </button>
-          {saved && (
-            <span role="status" className="text-[13px] font-semibold text-wg-primary">
-              저장했어요
-            </span>
-          )}
-        </div>
-      </form>
+      {/* 오른쪽: 이름·이메일 보기만 (basis-80.75: 323px보다 좁아지면 아래 줄로) */}
+      {/* 이름은 DataGSM 로그인 때 실명으로 저장되고 실명제라서 바꿀 수 없음 */}
+      {/* TODO: 백엔드가 /api/users/me 응답에 학번을 추가하면 이름 아래에 InfoRow로 보여주기 */}
+      <div className="flex min-w-0 flex-1 basis-80.75 flex-col gap-4.75">
+        <InfoRow label="이름" value={user.name} note="DataGSM 계정의 실명이라 바꿀 수 없어요." />
+        <InfoRow label="학교 이메일" value={user.email} />
+      </div>
     </section>
   )
 }
 
-// 내가 등록한 부스와 공연 (시안 MyPage.html 아래 목록)
+// 내가 등록한 부스와 공연 (시안 MyPage.html 아래 목록) - 그대로
 function MyItemsSection({ userId }: { userId: number }) {
   const { state, retry } = useMyItems(userId)
 
