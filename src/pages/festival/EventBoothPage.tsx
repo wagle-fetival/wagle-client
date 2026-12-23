@@ -1,9 +1,9 @@
-import FestivalForm from './FestivalForm'
+import BoothForm from './BoothForm'
 import FestivalLayout from './FestivalLayout'
 export default function EventBoothPage() {
   return (
     <FestivalLayout section="booth">
-      <FestivalForm />
+      <BoothForm />
     </FestivalLayout>
   )
 }
