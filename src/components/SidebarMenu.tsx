@@ -4,10 +4,6 @@ import { Link } from 'react-router-dom'
 // 축제 사이드바들이 같이 쓰는 부품 모음 (동백제, 체육대회) - 새 시안(DongHome.html 등) 모양
 // 넓은 화면(lg 이상): 왼쪽 세로 메뉴 / 좁은 화면: 본문 위 가로 메뉴 (옆으로 밀어서 봄)
 
-// 예전 디자인 선택 스타일 (갈색 알약 + 흰 글자): 체육대회 종목 탭(SportTabs)이 아직 씀
-// TODO: 체육대회 본문을 새 시안으로 바꿀 때 SportTabs와 같이 정리하기
-export const ACTIVE_STYLE = 'rounded-full bg-wagle-taupe text-white'
-
 // 메뉴 한 줄 공통 모양: 높이 39px, 좌우 12px, 모서리 8px (shrink-0: 가로 메뉴에서 글자가 찌그러지지 않게)
 const ITEM_STYLE = 'flex min-h-9.75 shrink-0 items-center rounded-lg px-3 whitespace-nowrap'
 

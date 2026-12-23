@@ -12,7 +12,8 @@ type SportsSidebarProps = {
 function SportsSidebar({ active }: SportsSidebarProps) {
   return (
     <SidebarFrame label="체육대회 메뉴">
-      <MenuGroup title="경기일정">
+      {/* 시안 SportHome.html·Bracket.html의 묶음 이름 */}
+      <MenuGroup title="체육대회">
         <MenuLink to="/sports" label="대진표" isActive={active === 'bracket'} />
       </MenuGroup>
 
