@@ -8,11 +8,12 @@ import FestivalSelect from './FestivalSelect'
 import Input from './Input'
 import PillButton from './PillButton'
 
-// 고를 수 있는 잠금 시간 (분)
-const LOCK_MINUTES = [
+// 고를 수 있는 잠금 시간 (분). null은 "직접 풀 때까지" (서버에 minutes를 빼고 보냄)
+const LOCK_MINUTES: { minutes: number | null; label: string }[] = [
   { minutes: 10, label: '10분' },
   { minutes: 30, label: '30분' },
   { minutes: 60, label: '1시간' },
+  { minutes: null, label: '직접 풀 때까지' },
 ]
 
 // 흰 테두리 버튼 (다시 시도)
@@ -40,7 +41,7 @@ function ChatLockSection() {
   const [lock, setLock] = useState<ChatLockStatus | null>(null) // null: 아직 모름
   const [lockFailed, setLockFailed] = useState(false) // 잠금 상태 불러오기 실패
   const [lockTry, setLockTry] = useState(0) // 숫자가 바뀌면 잠금 상태를 다시 불러옴
-  const [minutes, setMinutes] = useState(30) // 시안 기본값 30분
+  const [minutes, setMinutes] = useState<number | null>(30) // 시안 기본값 30분, null은 직접 풀 때까지
   const [reason, setReason] = useState('')
   const [isBusy, setIsBusy] = useState(false) // 잠그기·풀기 요청 중
   const [actionError, setActionError] = useState<string | null>(null)
@@ -91,8 +92,11 @@ function ChatLockSection() {
     try {
       const next = lock.locked
         ? await unlockChat(festivalId)
-        : // 사유는 적었을 때만 보냄
-          await lockChat(festivalId, { minutes, reason: reason.trim() || undefined })
+        : // 직접 풀 때까지(null)면 minutes를 빼고 보냄 (0을 보내면 에러), 사유는 적었을 때만
+          await lockChat(festivalId, {
+            minutes: minutes ?? undefined,
+            reason: reason.trim() || undefined,
+          })
       setLock(next) // 서버가 돌려준 새 잠금 상태로 화면 바꿈
     } catch (error) {
       console.error(error)
@@ -184,7 +188,7 @@ function ChatLockSection() {
               {/* 이미 잠겨 있으면 잠금 시간을 고를 수 없음 */}
               {LOCK_MINUTES.map((option) => (
                 <PillButton
-                  key={option.minutes}
+                  key={option.label}
                   isSelected={minutes === option.minutes}
                   onClick={() => setMinutes(option.minutes)}
                   disabled={isBusy || isLocked}
@@ -192,11 +196,6 @@ function ChatLockSection() {
                   {option.label}
                 </PillButton>
               ))}
-              {/* TODO: "직접 풀 때까지" 잠글 때 minutes에 무엇을 보내야 하는지(0인지, 빼는지)
-                  명세에 없음 → 백엔드 확인 후 연결하기 */}
-              <PillButton isSelected={false} disabled>
-                직접 풀 때까지
-              </PillButton>
             </div>
           </fieldset>
 

@@ -23,6 +23,9 @@ const TRY_AGAIN = '잠시 후 다시 시도해주세요.'
 const OUTLINE_BUTTON =
   'inline-flex min-h-10.25 items-center justify-center gap-1.75 rounded-wg-btn border border-wg-outline bg-white px-3.5 font-semibold whitespace-nowrap disabled:opacity-50'
 
+// 내용 묶음 카드: 흰 배경 + 연한 회갈색 테두리(wg-border) + 모서리 12px + 안쪽 여백 24px(넓으면 32px)
+const CARD = 'rounded-xl border border-wg-border bg-white p-6 sm:p-8'
+
 // 사진 올리기·삭제 에러 → 화면 문구
 // 413은 서버 앞단에서 JSON이 아닌 응답으로 올 수도 있어서 상태 코드로도 확인
 const toPhotoErrorMessage = (error: unknown) => {
@@ -68,8 +71,9 @@ function MyPageContent() {
   }
 
   return (
-    // 최대 폭 884px, 위 41px / 아래 68px 여백 (휴대폰은 아래 메뉴에 가리지 않게 더 줌)
-    <main className="mx-auto flex max-w-221 flex-col gap-10.25 px-6.75 pt-10.25 pb-28 text-sm break-keep lg:pb-17">
+    // 가운데 정렬, 최대 폭 880px, 위 41px / 아래 68px 여백 (휴대폰은 아래 메뉴에 가리지 않게 더 줌)
+    // 카드로 묶어서 덩어리 사이는 28px로 줄임
+    <main className="mx-auto flex max-w-220 flex-col gap-7 px-6.75 pt-10.25 pb-28 text-sm break-keep lg:pb-17">
       <h1 className="font-wg-display text-[31px] font-bold text-wg-primary">내 정보</h1>
 
       {state.status === 'loading' && <p className="text-wg-sub">내 정보를 불러오고 있어요...</p>}
@@ -133,13 +137,17 @@ type InfoRowProps = {
   note?: string // 값 아래 회색 안내 (없으면 안 보임)
 }
 
-// 보기만 하는 정보 한 줄: 작은 제목 + 값 (+ 안내)
+// 보기만 하는 정보 한 줄 (표의 한 줄처럼): 왼쪽 라벨 칸(96px) + 오른쪽 값 (+ 안내)
+// dt/dd: "이름표 - 값" 짝을 나타내는 HTML 태그 (dl 안에서 씀)
 function InfoRow({ label, value, note }: InfoRowProps) {
   return (
-    <div className="flex flex-col gap-1.25">
-      <span className="text-[13px] font-bold">{label}</span>
-      <span className="text-[15px]">{value}</span>
-      {note && <span className="text-[13px] text-wg-sub">{note}</span>}
+    <div className="grid grid-cols-[6rem_1fr] items-baseline gap-x-4 border-b border-wg-line py-3.5 last:border-b-0">
+      <dt className="text-[13px] font-bold text-wg-sub">{label}</dt>
+      <dd className="flex min-w-0 flex-col gap-1">
+        {/* break-all: 긴 이메일이 칸 밖으로 넘치지 않게 아무 데서나 줄바꿈 */}
+        <span className="text-[15px] break-all">{value}</span>
+        {note && <span className="text-[13px] text-wg-sub">{note}</span>}
+      </dd>
     </div>
   )
 }
@@ -188,8 +196,8 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
   }
 
   return (
-    // 넓으면 왼쪽·오른쪽 2칸, 좁으면 위아래로 (flex-wrap)
-    <section className="flex flex-wrap items-start gap-x-10.25 gap-y-6.75">
+    // 카드 하나: 넓으면 왼쪽·오른쪽 2칸, 좁으면 위아래로 (flex-wrap)
+    <section className={`${CARD} flex flex-wrap items-start gap-x-10.25 gap-y-6.75`}>
       {/* 왼쪽: 사진 (그대로) */}
       <div className="flex flex-col items-center gap-3.5">
         {user.profileImage ? (
@@ -270,36 +278,37 @@ function ProfileSection({ user, onUserChange }: ProfileSectionProps) {
         )}
       </div>
 
-      {/* 오른쪽: 이름·학번·이메일 보기만 (basis-80.75: 323px보다 좁아지면 아래 줄로) */}
+      {/* 오른쪽: 이름·학번·이메일 표 (basis-80.75: 323px보다 좁아지면 아래 줄로) */}
       {/* 이름은 DataGSM 로그인 때 실명으로 저장되고 실명제라서 바꿀 수 없음 */}
-      <div className="flex min-w-0 flex-1 basis-80.75 flex-col gap-4.75">
+      <dl className="flex min-w-0 flex-1 basis-80.75 flex-col">
         <InfoRow label="이름" value={user.name} note="DataGSM 계정의 실명이라 바꿀 수 없어요." />
-        {/* 학번: 숫자일 때만 보여줌 (선생님 계정 null, 배포 전 서버는 필드 없음 → 칸 전체 숨김) */}
+        {/* 학번: 숫자일 때만 보여줌 (선생님 계정 null, 배포 전 서버는 필드 없음 → 줄 전체 숨김) */}
         {typeof user.studentNumber === 'number' && (
           <InfoRow label="학번" value={user.studentNumber} />
         )}
         <InfoRow label="학교 이메일" value={user.email} />
-      </div>
+      </dl>
     </section>
   )
 }
 
-// 내가 등록한 부스와 공연 (시안 MyPage.html 아래 목록) - 그대로
+// 내가 등록한 부스와 공연 (시안 MyPage.html 아래 목록) - 프로필과 같은 카드로 묶음
+// 카드 테두리가 있으니 안내 문구에는 아래 선을 빼고, 목록은 마지막 줄의 아래 선만 뺌
 function MyItemsSection({ userId }: { userId: number }) {
   const { state, retry } = useMyItems(userId)
 
   return (
-    <section className="flex flex-col gap-1.75">
+    <section className={`${CARD} flex flex-col gap-1.75`}>
       <h2 className="text-xl font-bold tracking-[-0.01em] text-wg-primary">
         내가 등록한 부스와 공연
       </h2>
 
       {state.status === 'loading' && (
-        <p className="border-b border-wg-line py-4.25 text-wg-sub">목록을 불러오고 있어요...</p>
+        <p className="py-4.25 text-wg-sub">목록을 불러오고 있어요...</p>
       )}
 
       {state.status === 'error' && (
-        <div className="flex flex-wrap items-center gap-3 border-b border-wg-line py-4.25">
+        <div className="flex flex-wrap items-center gap-3 py-4.25">
           <p role="alert" className="text-wg-danger">
             목록을 불러오지 못했어요.
           </p>
@@ -310,9 +319,7 @@ function MyItemsSection({ userId }: { userId: number }) {
       )}
 
       {state.status === 'success' && state.items.length === 0 && (
-        <p className="border-b border-wg-line py-4.25 text-wg-sub">
-          아직 등록한 부스나 공연이 없어요.
-        </p>
+        <p className="py-4.25 text-wg-sub">아직 등록한 부스나 공연이 없어요.</p>
       )}
 
       {state.status === 'success' && state.items.length > 0 && (
@@ -321,7 +328,7 @@ function MyItemsSection({ userId }: { userId: number }) {
             // 한 줄: 왼쪽 큰 글자 + 이름·설명 + 수정·삭제 (좁으면 버튼이 아래로)
             <li
               key={item.key}
-              className="flex flex-wrap items-center gap-x-4.25 gap-y-3 border-b border-wg-line py-4.25"
+              className="flex flex-wrap items-center gap-x-4.25 gap-y-3 border-b border-wg-line py-4.25 last:border-b-0"
             >
               <span className="min-w-12 shrink-0 text-[17px] leading-[1.1] font-bold tracking-[-0.01em] text-wg-primary">
                 {item.lead}
