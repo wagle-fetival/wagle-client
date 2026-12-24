@@ -308,7 +308,9 @@ function FestivalPage({
       </section>
       <div className="mb-5 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-wg-accent">{isDevFest ? 'DISCOVER TEAMS' : 'SHARE IDEAS'}</p>
+          <p className="text-sm font-semibold text-wg-accent">
+            {isDevFest ? 'DISCOVER TEAMS' : 'SHARE IDEAS'}
+          </p>
           <h2 className="mt-1 text-2xl font-bold">{isDevFest ? '팀 목록' : '참가 팀'}</h2>
         </div>
         <input
@@ -326,18 +328,20 @@ function FestivalPage({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map(([name, desc]) => (
-          <article
-            key={name}
-            className="group flex min-h-[104px] items-center gap-4 rounded-2xl border border-wg-border bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5"
-          >
-            <div className={`grid size-[50px] shrink-0 place-items-center rounded-2xl text-sm font-extrabold text-white ${isDevFest ? 'bg-wg-primary' : 'bg-wg-accent'}`}>
-              {name.slice(0, 2)}
-            </div>
-            <div>
-              <strong className="block text-[17px]">{name}</strong>
-              <span className="mt-1 block text-sm text-wg-sub">{desc}</span>
-            </div>
-          </article>
+            <article
+              key={name}
+              className="group flex min-h-[104px] items-center gap-4 rounded-2xl border border-wg-border bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5"
+            >
+              <div
+                className={`grid size-[50px] shrink-0 place-items-center rounded-2xl text-sm font-extrabold text-white ${isDevFest ? 'bg-wg-primary' : 'bg-wg-accent'}`}
+              >
+                {name.slice(0, 2)}
+              </div>
+              <div>
+                <strong className="block text-[17px]">{name}</strong>
+                <span className="mt-1 block text-sm text-wg-sub">{desc}</span>
+              </div>
+            </article>
           ))}
         </div>
       )}
