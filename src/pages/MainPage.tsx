@@ -116,6 +116,7 @@ function MainPage() {
                   : '학생들의 프로젝트와 팀을 만나보세요'
               }
               list={filteredTeams}
+              totalCount={activeTeams.length}
               query={query}
               onQueryChange={setQuery}
             />
@@ -272,6 +273,7 @@ function FestivalPage({
   subtitle,
   tag,
   list,
+  totalCount,
   query,
   onQueryChange,
 }: {
@@ -280,6 +282,7 @@ function FestivalPage({
   subtitle: string
   tag: string
   list: string[][]
+  totalCount: number
   query: string
   onQueryChange: (value: string) => void
 }) {
@@ -318,7 +321,7 @@ function FestivalPage({
           ) : (
             <div className="grid grid-cols-2 gap-2 text-center text-xs text-white/70">
               <div className="rounded-xl border border-white/20 bg-white/10 px-5 py-3">
-                <strong className="block text-2xl text-white">{list.length}</strong>
+                <strong className="block text-2xl text-white">{totalCount}</strong>
                 참가 팀
               </div>
               <div className="rounded-xl border border-white/20 bg-white/10 px-5 py-3">
