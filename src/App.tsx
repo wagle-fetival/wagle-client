@@ -32,7 +32,7 @@ function App() {
         <Route path="/performances" element={<PerformancesPage />} />
         <Route path="/performance-apply" element={<PerformanceApplyPage />} />
 
-        {/* 체육대회 메인 페이지 (종목별 대진표) */}
+        {/* 체육대회 메인 페이지 (종목별 1등 명예의 전당) */}
         <Route path="/sports" element={<SportsPage />} />
 
         {/* 로그인 페이지 (DataGSM 로그인만 있음, 회원가입은 없음) */}
