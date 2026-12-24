@@ -31,12 +31,10 @@ export default function FestivalForm({
       className="rounded-3xl bg-white p-6 shadow-card md:p-10"
       onSubmit={(event) => event.preventDefault()}
     >
-      <h2 className="text-2xl font-bold text-wagle-brown">
-        {edit ? '공연 신청 내용 수정' : '공연 신청'}
-      </h2>
-      <p className="mt-2 text-sm text-wagle-muted">
-        공연 정보를 입력하고 신청 내용을 확인해주세요.
-      </p>
+      <div className="border-b border-[#eee5db] pb-6">
+        <h3 className="text-lg font-bold text-wagle-brown">기본 정보</h3>
+        <p className="mt-2 text-sm text-wagle-muted">공연팀과 담당자 정보를 확인해주세요.</p>
+      </div>
       <div className="mt-7 grid gap-5 md:grid-cols-2">
         <Field label="공연 제목" placeholder="공연 제목을 입력해주세요" />
         <Field label="팀 이름" placeholder="팀 이름을 입력해주세요" />
@@ -50,16 +48,20 @@ export default function FestivalForm({
           />
         </label>
       </div>
-      <div className="mt-7 flex gap-3">
+      <div className="mt-8 rounded-2xl bg-[#fffaf3] px-5 py-4 text-sm leading-6 text-wagle-muted">
+        <strong className="text-wagle-brown">수정 안내</strong>
+        <p className="mt-1">변경한 내용을 저장하면 기존 신청 내용에 바로 반영됩니다.</p>
+      </div>
+      <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button
           type="submit"
-          className="rounded-full bg-wagle-brown px-7 py-3 font-bold text-white"
+          className="rounded-wg-btn bg-wg-primary px-7 py-3 font-bold text-white transition-colors hover:bg-wg-primary/90"
         >
           {edit ? '수정하기' : '신청하기'}
         </button>
         <Link
           to={cancelTo}
-          className="rounded-full bg-[#f3e9dd] px-7 py-3 font-bold text-wagle-brown"
+          className="rounded-wg-btn border border-wg-outline bg-white px-7 py-3 text-center font-bold text-wagle-brown"
         >
           취소
         </Link>
