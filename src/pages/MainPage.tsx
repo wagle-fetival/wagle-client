@@ -280,11 +280,30 @@ function FestivalPage({
   query: string
   onQueryChange: (value: string) => void
 }) {
+  const isIdeaFestival = title === 'Idea Festival'
   return (
     <>
-      <Hero title={title} subtitle={subtitle} tag={tag} />
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold">{title === 'Idea Festival' ? '참가 팀' : '팀 목록'}</h2>
+      <section className="relative overflow-hidden rounded-3xl border border-[#ead9b9] bg-[#fff7df] px-6 py-8 md:px-10 md:py-11">
+        <div className="pointer-events-none absolute -right-10 -top-12 size-48 rounded-full bg-[#f2c66d]/40 blur-2xl" />
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="text-xs font-bold tracking-[0.2em] text-[#a66b2d]">{tag}</span>
+            <h1 className="mt-3 font-wg-display text-4xl font-bold tracking-tight text-wg-primary md:text-6xl">
+              {title}
+            </h1>
+            <p className="mt-3 max-w-lg text-sm leading-7 text-wg-sub">{subtitle}</p>
+          </div>
+          <div className="rounded-2xl border border-[#ead9b9] bg-white/70 px-5 py-4 text-center">
+            <span className="text-3xl">💡</span>
+            <p className="mt-1 text-xs font-semibold text-wg-sub">아이디어를 현실로</p>
+          </div>
+        </div>
+      </section>
+      <div className="mb-5 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-[#a66b2d]">{isIdeaFestival ? 'MEET NEW IDEAS' : 'DISCOVER TEAMS'}</p>
+          <h2 className="mt-1 text-2xl font-bold">{isIdeaFestival ? '참가 팀' : '팀 목록'}</h2>
+        </div>
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
@@ -293,22 +312,33 @@ function FestivalPage({
           aria-label="팀 이름 검색"
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {list.map(([name, desc]) => (
+      {list.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#ead9b9] bg-white px-6 py-14 text-center text-wg-muted">
+          검색 결과가 없습니다. 다른 팀 이름으로 검색해보세요.
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {list.map(([name, desc]) => (
           <article
             key={name}
-            className="flex min-h-[86px] items-center gap-4 rounded-2xl bg-white p-4 shadow-card"
+            className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl border border-[#ead9b9] bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center"
           >
-            <div className="grid size-[46px] shrink-0 place-items-center rounded-full bg-wagle-brown-dark text-sm font-extrabold text-white">
-              {name.slice(0, 2)}
+            <div className="flex items-center gap-4">
+              <div className="grid size-[50px] shrink-0 place-items-center rounded-2xl bg-[#f2c66d] text-sm font-extrabold text-wg-primary">
+                {name.slice(0, 2)}
+              </div>
+              <div>
+                <strong className="block text-[17px]">{name}</strong>
+                <span className="mt-1 block text-sm text-wg-sub">{desc}</span>
+              </div>
             </div>
-            <div>
-              <strong className="block text-[17px]">{name}</strong>
-              <span className="mt-1 block text-sm text-wagle-muted">{desc}</span>
-            </div>
+            <span className="mt-3 rounded-full bg-[#fff7df] px-3 py-1 text-xs font-semibold text-[#a66b2d] sm:mt-0">
+              아이디어 팀
+            </span>
           </article>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </>
   )
 }
