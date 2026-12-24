@@ -107,6 +107,7 @@ function MainPage() {
         <main className="mx-auto max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
           {(page === 'ape' || page === 'devfest') && (
             <FestivalPage
+              variant={page}
               title={page === 'ape' ? 'Idea Festival' : 'DevFest'}
               tag={page === 'ape' ? 'Idea Festival' : '소마고 축제'}
               subtitle={
@@ -266,6 +267,7 @@ function FestivalCard({ festival }: { festival: UpcomingFestival }) {
 }
 
 function FestivalPage({
+  variant,
   title,
   subtitle,
   tag,
@@ -273,6 +275,7 @@ function FestivalPage({
   query,
   onQueryChange,
 }: {
+  variant: 'devfest' | 'ape'
   title: string
   subtitle: string
   tag: string
@@ -280,11 +283,34 @@ function FestivalPage({
   query: string
   onQueryChange: (value: string) => void
 }) {
+  const isDevFest = variant === 'devfest'
   return (
     <>
-      <Hero title={title} subtitle={subtitle} tag={tag} />
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold">{title === 'Idea Festival' ? '참가 팀' : '팀 목록'}</h2>
+      <section className="relative overflow-hidden rounded-3xl bg-wg-primary px-6 py-8 text-white md:px-10 md:py-11">
+        <div className="pointer-events-none absolute -right-10 -top-16 size-48 rounded-full bg-wg-gold/30 blur-2xl" />
+        <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="text-xs font-bold tracking-[0.2em] text-wg-gold">{tag}</span>
+            <h1 className="mt-3 font-wg-display text-4xl font-bold md:text-6xl">{title}</h1>
+            <p className="mt-3 max-w-lg text-sm leading-7 text-white/75">{subtitle}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-center text-xs text-white/70">
+            <div className="rounded-xl border border-white/20 bg-white/10 px-5 py-3">
+              <strong className="block text-2xl text-white">{list.length}</strong>
+              참가 팀
+            </div>
+            <div className="rounded-xl border border-white/20 bg-white/10 px-5 py-3">
+              <strong className="block text-2xl text-white">2026</strong>
+              페스티벌
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="mb-5 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-wg-accent">{isDevFest ? 'DISCOVER TEAMS' : 'SHARE IDEAS'}</p>
+          <h2 className="mt-1 text-2xl font-bold">{isDevFest ? '팀 목록' : '참가 팀'}</h2>
+        </div>
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
@@ -293,22 +319,28 @@ function FestivalPage({
           aria-label="팀 이름 검색"
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {list.map(([name, desc]) => (
+      {list.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-wg-outline bg-white px-6 py-14 text-center text-wg-muted">
+          검색 결과가 없습니다. 다른 팀 이름으로 검색해보세요.
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {list.map(([name, desc]) => (
           <article
             key={name}
-            className="flex min-h-[86px] items-center gap-4 rounded-2xl bg-white p-4 shadow-card"
+            className="group flex min-h-[104px] items-center gap-4 rounded-2xl border border-wg-border bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5"
           >
-            <div className="grid size-[46px] shrink-0 place-items-center rounded-full bg-wagle-brown-dark text-sm font-extrabold text-white">
+            <div className={`grid size-[50px] shrink-0 place-items-center rounded-2xl text-sm font-extrabold text-white ${isDevFest ? 'bg-wg-primary' : 'bg-wg-accent'}`}>
               {name.slice(0, 2)}
             </div>
             <div>
               <strong className="block text-[17px]">{name}</strong>
-              <span className="mt-1 block text-sm text-wagle-muted">{desc}</span>
+              <span className="mt-1 block text-sm text-wg-sub">{desc}</span>
             </div>
           </article>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </>
   )
 }
