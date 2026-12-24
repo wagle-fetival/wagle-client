@@ -3,6 +3,13 @@ import { markLoggedOut } from '../utils/auth'
 // 서버 주소 (끝에 /가 있으면 제거). 비어 있으면 지금 화면과 같은 주소로 요청
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
+// 서버가 준 파일 경로(예: /uploads/profile/a.jpg)를 화면에서 열 수 있는 주소로 바꾸기
+// 개발: BASE_URL이 비어 있어서 '/uploads/...' 그대로 → Vite 프록시가 백엔드로 전달
+// 배포: 'https://wagle-api.https.gsmsv.site/uploads/...' (VITE_API_URL을 앞에 붙임)
+// 이미 http(s)로 시작하는 전체 주소면 그대로 씀
+export const toServerUrl = (path: string) =>
+  /^https?:\/\//.test(path) ? path : `${BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`
+
 // 요청이 실패했을 때 던지는 에러
 export class ApiError extends Error {
   status: number // 상태 코드 (400, 401 등)
@@ -71,6 +78,8 @@ async function request<T>(method: string, path: string, data?: unknown): Promise
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, data?: unknown) => request<T>('POST', path, data),
+  // put: 값을 통째로 정할 때 (예: 응원 톡 잠금)
+  put: <T>(path: string, data?: unknown) => request<T>('PUT', path, data),
   patch: <T>(path: string, data?: unknown) => request<T>('PATCH', path, data),
   // 이 서버는 삭제할 때도 비밀번호를 body로 받아서 data를 보낼 수 있게 함
   delete: <T>(path: string, data?: unknown) => request<T>('DELETE', path, data),

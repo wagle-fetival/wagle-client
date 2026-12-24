@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { loginWithDataGsm } from '../apis/datagsm'
 import AuthLayout from '../components/AuthLayout'
+import DataGsmButton from '../components/DataGsmButton'
 import { useDataGsmLogin } from '../hooks/useDataGsmLogin'
 import type { User } from '../types/user'
 import { markLoggedIn } from '../utils/auth'
@@ -75,14 +76,12 @@ function OAuthCallbackPage() {
           {message}
         </p>
 
-        <button
-          type="button"
+        {/* 로그인 화면과 같은 DataGSM 버튼 (진한 회색 + D 로고) */}
+        <DataGsmButton
+          label="DataGSM으로 다시 로그인"
+          isRedirecting={retry.isRedirecting}
           onClick={retry.startLogin}
-          disabled={retry.isRedirecting}
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-wg-btn bg-wg-primary px-4.75 font-semibold text-white disabled:opacity-50"
-        >
-          {retry.isRedirecting ? 'DataGSM으로 이동 중...' : 'DataGSM으로 다시 로그인'}
-        </button>
+        />
 
         <Link
           to="/"

@@ -174,6 +174,22 @@ function HomePage() {
           <br />
           다가올 행사를 확인하고 다양한 공연과 부스를 즐겨보세요!
         </p>
+        <div className="flex flex-wrap gap-2">
+          {/* 갈색 꽉 찬 버튼 */}
+          <Link
+            to="/dongbaek"
+            className="inline-flex min-h-11 items-center justify-center rounded-wg-btn bg-wg-primary px-5.5 font-semibold whitespace-nowrap text-white"
+          >
+            동백제 보러가기
+          </Link>
+          {/* 흰 테두리 버튼 */}
+          <Link
+            to="/performances"
+            className="inline-flex min-h-11 items-center justify-center rounded-wg-btn border border-wg-outline bg-white px-5.5 font-semibold whitespace-nowrap text-wg-primary"
+          >
+            공연 팀 보기
+          </Link>
+        </div>
       </section>
 
       <section className="flex flex-col gap-5">

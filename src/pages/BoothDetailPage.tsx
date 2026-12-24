@@ -8,8 +8,6 @@ import FestivalSidebar from '../components/FestivalSidebar'
 import { useBooths } from '../hooks/useBooths'
 import type { Grade } from '../types/booth'
 
-const gradeFromBooth = (grade: Grade | null): Grade | null => grade
-
 function BoothDetailPage() {
   const { boothId } = useParams()
   const id = Number(boothId)
@@ -17,7 +15,7 @@ function BoothDetailPage() {
   const [saved, setSaved] = useState(false)
 
   const booth = state.status === 'success' ? state.booths.find((item) => item.boothId === id) : null
-  const activeGrade = booth ? gradeFromBooth(booth.grade) : null
+  const activeGrade: Grade | null = booth?.grade ?? null
   const active = activeGrade ? (`grade-${activeGrade}` as const) : 'booths'
 
   return (
