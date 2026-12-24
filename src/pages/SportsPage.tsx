@@ -3,7 +3,7 @@ import SportsHallOfFame from '../components/SportsHallOfFame'
 import SportsSidebar from '../components/SportsSidebar'
 
 // 체육대회 명예의 전당 페이지 (시안 SportHallOfFame.html): /sports
-// 팀 결정: 대진표는 보여주지 않고 종목별 1등 팀과 참가 팀만 보여줌
+// 종목별 1등 팀과 참가 팀을 보여줌 (대진표는 /sports/bracket → SportsBracketPage)
 function SportsPage() {
   return (
     <FestivalLayout festival="sports" sidebar={<SportsSidebar active="hallOfFame" />}>

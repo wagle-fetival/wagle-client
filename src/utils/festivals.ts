@@ -27,7 +27,7 @@ export const UPCOMING_FESTIVALS: UpcomingFestival[] = [
   },
   {
     name: '체육대회',
-    intro: '종목별 1등 팀을 기록하는 날',
+    intro: '종목별 대진표와 1등 팀을 보는 날',
     href: '/sports',
     startDate: null,
     place: null,

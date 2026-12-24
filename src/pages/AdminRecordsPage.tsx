@@ -9,9 +9,8 @@ import TeamRecordForm from '../components/TeamRecordForm'
 import { useFestivals } from '../hooks/useFestivals'
 import type { Festival } from '../types/festival'
 
-// 팀 결정: 체육대회는 대진표를 보여주지 않아서 관리자 "대진표" 탭도 숨김
-// TODO: 대진표를 다시 보여주기로 하면 true로 바꾸기 (BracketRecordForm, apis/bracket.ts는 남겨 둠)
-const SHOW_BRACKET_TAB: boolean = false
+// 대진표 탭: 체육대회 대진표 페이지(/sports/bracket)를 다시 보여주기로 해서 켬 (다시 숨기려면 false)
+const SHOW_BRACKET_TAB: boolean = true
 
 // 자료 종류 탭 (시안 순서 그대로)
 type RecordTab = 'team' | 'hallOfFame' | 'bracket' | 'festival'
@@ -38,7 +37,7 @@ function AdminRecordsPage() {
     <AdminLayout
       active="records"
       title="축제 자료 등록"
-      description="축제, 참가 팀, 수상 기록을 올려요."
+      description="축제, 참가 팀, 수상 기록, 대진표를 올려요."
     >
       <RecordsContent />
     </AdminLayout>
