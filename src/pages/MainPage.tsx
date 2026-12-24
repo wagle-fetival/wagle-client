@@ -340,16 +340,6 @@ function DongbaekPage({
               학교 축제에서 운영할 부스를 등록하고 신청 상태를 한눈에 확인해보세요.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-center text-xs text-wg-sub">
-            <div className="rounded-xl border border-wg-outline bg-white/80 px-4 py-3">
-              <strong className="block text-lg text-wg-primary">2026</strong>
-              행사 연도
-            </div>
-            <div className="rounded-xl border border-wg-outline bg-white/80 px-4 py-3">
-              <strong className="block text-lg text-wg-primary">부스</strong>
-              참가 유형
-            </div>
-          </div>
         </div>
       </section>
       <div className="my-6 flex flex-wrap gap-2" role="tablist" aria-label="동백제 부스 메뉴">
