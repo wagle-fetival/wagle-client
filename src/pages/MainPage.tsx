@@ -301,7 +301,9 @@ function FestivalPage({
       </section>
       <div className="mb-5 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-[#a66b2d]">{isIdeaFestival ? 'MEET NEW IDEAS' : 'DISCOVER TEAMS'}</p>
+          <p className="text-sm font-semibold text-[#a66b2d]">
+            {isIdeaFestival ? 'MEET NEW IDEAS' : 'DISCOVER TEAMS'}
+          </p>
           <h2 className="mt-1 text-2xl font-bold">{isIdeaFestival ? '참가 팀' : '팀 목록'}</h2>
         </div>
         <input
@@ -319,23 +321,23 @@ function FestivalPage({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map(([name, desc]) => (
-          <article
-            key={name}
-            className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl border border-[#ead9b9] bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center"
-          >
-            <div className="flex items-center gap-4">
-              <div className="grid size-[50px] shrink-0 place-items-center rounded-2xl bg-[#f2c66d] text-sm font-extrabold text-wg-primary">
-                {name.slice(0, 2)}
+            <article
+              key={name}
+              className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl border border-[#ead9b9] bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-center gap-4">
+                <div className="grid size-[50px] shrink-0 place-items-center rounded-2xl bg-[#f2c66d] text-sm font-extrabold text-wg-primary">
+                  {name.slice(0, 2)}
+                </div>
+                <div>
+                  <strong className="block text-[17px]">{name}</strong>
+                  <span className="mt-1 block text-sm text-wg-sub">{desc}</span>
+                </div>
               </div>
-              <div>
-                <strong className="block text-[17px]">{name}</strong>
-                <span className="mt-1 block text-sm text-wg-sub">{desc}</span>
-              </div>
-            </div>
-            <span className="mt-3 rounded-full bg-[#fff7df] px-3 py-1 text-xs font-semibold text-[#a66b2d] sm:mt-0">
-              아이디어 팀
-            </span>
-          </article>
+              <span className="mt-3 rounded-full bg-[#fff7df] px-3 py-1 text-xs font-semibold text-[#a66b2d] sm:mt-0">
+                아이디어 팀
+              </span>
+            </article>
           ))}
         </div>
       )}
