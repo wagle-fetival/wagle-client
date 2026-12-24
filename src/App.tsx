@@ -16,6 +16,7 @@ import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import EventBoothPage from './pages/festival/EventBoothPage'
 import PerformanceEditPage from './pages/festival/PerformanceEditPage'
 import BoothPosterPage from './pages/festival/BoothPosterPage'
+import SportsBracketPage from './pages/SportsBracketPage'
 import SportsPage from './pages/SportsPage'
 
 function App() {
@@ -34,6 +35,8 @@ function App() {
 
         {/* 체육대회 메인 페이지 (종목별 1등 명예의 전당) */}
         <Route path="/sports" element={<SportsPage />} />
+        {/* 체육대회 대진표 페이지 (?sport=basketball 처럼 종목을 고를 수 있음) */}
+        <Route path="/sports/bracket" element={<SportsBracketPage />} />
 
         {/* 로그인 페이지 (DataGSM 로그인만 있음, 회원가입은 없음) */}
         <Route path="/login" element={<LoginPage />} />

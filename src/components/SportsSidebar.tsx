@@ -1,18 +1,21 @@
 import { ComingSoon, MenuGroup, MenuLink, SidebarFrame } from './SidebarMenu'
 
-// 사이드바에서 선택될 수 있는 메뉴 이름 (지금은 명예의 전당 하나)
-export type SportsSidebarItem = 'hallOfFame'
+// 사이드바에서 선택될 수 있는 메뉴 이름
+export type SportsSidebarItem = 'bracket' | 'hallOfFame'
 
 type SportsSidebarProps = {
   active: SportsSidebarItem // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
 }
 
-// 체육대회 왼쪽 메뉴 (부품은 SidebarMenu.tsx에서 가져옴)
+// 체육대회 왼쪽 메뉴 (부품은 SidebarMenu.tsx에서 가져옴, 묶음은 시안 Bracket.html·SportHallOfFame.html)
 // 새 시안 사이드바는 그림 없이 글자만 있어서 예전 디자인의 메뉴 그림은 뺌
-// 팀 결정으로 대진표 메뉴는 뺌 → "체육대회" 묶음이 비어서 묶음째 뺌
 function SportsSidebar({ active }: SportsSidebarProps) {
   return (
     <SidebarFrame label="체육대회 메뉴">
+      <MenuGroup title="체육대회">
+        <MenuLink to="/sports/bracket" label="대진표" isActive={active === 'bracket'} />
+      </MenuGroup>
+
       {/* 공연 정보는 지금 동백제 공연만 보여줘서, 체육대회 공연이 생기면 연결 */}
       <MenuGroup title="공연">
         <ComingSoon label="공연 정보" />
