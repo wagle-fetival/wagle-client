@@ -4,7 +4,7 @@ import FestivalSidebar from '../../components/FestivalSidebar'
 
 export default function EventBoothPage() {
   return (
-    <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active="booths" />}>
+    <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active="event-booth" />}>
       <div className="flex flex-col gap-7 pt-7 text-sm break-keep text-wg-text lg:pt-9.5">
         <div className="flex min-w-0 flex-col gap-1.25">
           <span className="font-bold text-wg-accent">동백제 · 부스</span>
