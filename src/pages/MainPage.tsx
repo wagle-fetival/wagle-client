@@ -328,8 +328,21 @@ function DongbaekPage({
 }) {
   return (
     <>
-      <Hero title="동백제" subtitle="GSM 축제 - 학교 축제" />
-      <div className="my-6 flex flex-wrap gap-2">
+      <section className="relative overflow-hidden rounded-3xl border border-wg-line bg-wg-tint px-6 py-8 md:px-10 md:py-10">
+        <div className="pointer-events-none absolute -right-12 -top-16 size-44 rounded-full bg-wg-gold/30 blur-2xl" />
+        <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="text-xs font-bold tracking-[0.18em] text-wg-accent">GSM FESTIVAL</span>
+            <h1 className="mt-2 font-wg-display text-4xl font-bold tracking-tight text-wg-primary md:text-5xl">
+              동백제
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-wg-sub">
+              학교 축제에서 운영할 부스를 등록하고 신청 상태를 한눈에 확인해보세요.
+            </p>
+          </div>
+        </div>
+      </section>
+      <div className="my-6 flex flex-wrap gap-2" role="tablist" aria-label="동백제 부스 메뉴">
         {(
           [
             ['register', '부스 등록'],
@@ -339,7 +352,9 @@ function DongbaekPage({
           <button
             key={id}
             onClick={() => onViewChange(id)}
-            className={`rounded-full px-5 py-3 text-sm font-semibold ${view === id ? 'bg-wagle-brown text-white' : 'bg-[#efe7dc] text-wagle-brown'}`}
+            role="tab"
+            aria-selected={view === id}
+            className={`rounded-wg-btn border px-5 py-3 text-sm font-semibold transition-colors ${view === id ? 'border-wg-primary bg-wg-primary text-white' : 'border-wg-outline bg-white text-wg-primary hover:bg-wg-tint'}`}
           >
             {label}
           </button>
