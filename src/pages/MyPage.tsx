@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { ApiError, toServerUrl } from '../apis/client'
 import { deleteProfileImage, logout, uploadProfileImage } from '../apis/user'
+import BoothPosterButtons from '../components/BoothPosterButtons'
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
 import { useMe } from '../hooks/useMe'
@@ -337,6 +338,8 @@ function MyItemsSection({ userId }: { userId: number }) {
                 <h3 className="text-base font-bold tracking-[-0.025em]">{item.title}</h3>
                 <p className="text-[13px] text-wg-sub">{item.detail}</p>
               </div>
+              {/* 포스터 올리기·바꾸기·삭제: 부스 줄에만 있음 */}
+              {item.booth && <BoothPosterButtons booth={item.booth} />}
               {/* TODO: 부스·공연 수정 페이지가 생기면 수정 버튼 연결하기
                   (팀원의 /festival/edit는 id를 받지 않고 서버 요청도 없는 폼이라 아직 연결하지 않음)
                   TODO: 삭제는 DELETE /api/booths/{id}, /api/perfor/{id}에 등록할 때 정한 비밀번호를
