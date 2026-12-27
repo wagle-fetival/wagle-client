@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { ApiError, toServerUrl } from '../apis/client'
 import { deleteProfileImage, logout, uploadProfileImage } from '../apis/user'
+import BoothPosterButtons from '../components/BoothPosterButtons'
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
 import { useMe } from '../hooks/useMe'
@@ -322,6 +323,12 @@ function MyItemsSection({ userId }: { userId: number }) {
         <p className="py-4.25 text-wg-sub">아직 등록한 부스나 공연이 없어요.</p>
       )}
 
+      {/* 부스가 하나도 없으면 포스터 안내 (공연만 등록한 사람에게도 보임)
+          TODO: 서버에 실제로 등록되는 부스 등록 페이지가 생기면 여기에 링크 넣기 */}
+      {state.status === 'success' && !state.items.some((item) => item.kind === 'booth') && (
+        <p className="py-2 text-wg-sub">부스를 등록하면 포스터를 올릴 수 있어요.</p>
+      )}
+
       {state.status === 'success' && state.items.length > 0 && (
         <ul>
           {state.items.map((item) => (
@@ -337,6 +344,8 @@ function MyItemsSection({ userId }: { userId: number }) {
                 <h3 className="text-base font-bold tracking-[-0.025em]">{item.title}</h3>
                 <p className="text-[13px] text-wg-sub">{item.detail}</p>
               </div>
+              {/* 포스터 올리기·바꾸기·삭제: 부스 줄에만 있음 */}
+              {item.booth && <BoothPosterButtons booth={item.booth} />}
               {/* TODO: 부스·공연 수정 페이지가 생기면 수정 버튼 연결하기
                   (팀원의 /festival/edit는 id를 받지 않고 서버 요청도 없는 폼이라 아직 연결하지 않음)
                   TODO: 삭제는 DELETE /api/booths/{id}, /api/perfor/{id}에 등록할 때 정한 비밀번호를
