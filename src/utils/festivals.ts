@@ -15,7 +15,7 @@ export const UPCOMING_FESTIVALS: UpcomingFestival[] = [
   {
     name: 'Idea Festival',
     intro: '아이디어를 나누고 새로운 팀을 만나는 날',
-    href: '/#ape', // 메인 안의 화면
+    href: '/idea/home',
     startDate: '2026-12-29',
     endDate: '2026-12-30',
     place: '금봉관 2층 강당',
