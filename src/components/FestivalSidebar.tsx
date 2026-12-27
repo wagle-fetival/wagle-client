@@ -38,7 +38,11 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
           />
         ))}
         {/* 팀원(#13)이 만든 이벤트 부스 페이지 */}
-        <MenuLink to="/dongbaek/event-booth" label="이벤트 부스" isActive={active === 'event-booth'} />
+        <MenuLink
+          to="/dongbaek/event-booth"
+          label="이벤트 부스"
+          isActive={active === 'event-booth'}
+        />
       </MenuGroup>
 
       <MenuGroup title="소통과 기록">
@@ -54,7 +58,6 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
           isActive={active === 'performance-apply'}
         />
       </MenuGroup>
-
     </SidebarFrame>
   )
 }
