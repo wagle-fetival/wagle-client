@@ -50,5 +50,19 @@ export function useBooths(festivalName: string, grade: Grade | null) {
     setTryCount((count) => count + 1)
   }
 
-  return { state, retry }
+  // 포스터가 바뀐 부스만 목록에서 바꿈 (목록을 다시 불러오지 않아도 됨)
+  const updatePoster = ({ boothId, posterUrl }: Booth) => {
+    setState((prev) =>
+      prev.status === 'success'
+        ? {
+            status: 'success',
+            booths: prev.booths.map((booth) =>
+              booth.boothId === boothId ? { ...booth, posterUrl } : booth,
+            ),
+          }
+        : prev,
+    )
+  }
+
+  return { state, retry, updatePoster }
 }

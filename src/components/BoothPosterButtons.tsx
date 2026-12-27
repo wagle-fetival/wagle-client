@@ -19,7 +19,7 @@ const toPosterErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) {
     if (error.code === 'FILE_TOO_LARGE' || error.status === 413) return POSTER_SIZE_RULE
     if (error.status === 401) return '로그인이 만료됐어요. 다시 로그인해 주세요.'
-    if (error.status === 403) return '내가 등록한 부스의 포스터만 바꿀 수 있어요.'
+    if (error.status === 403) return '이 부스의 포스터를 바꿀 권한이 없어요.'
     // TODO: 백엔드에서 포스터 에러 code 목록을 받으면 code별 문구로 나누기
     // 지금은 모르는 code면 서버가 보낸 한국어 문구를 보여줌
     if (error.code !== 'UNKNOWN' && /[가-힣]/.test(error.message)) return error.message
@@ -27,8 +27,13 @@ const toPosterErrorMessage = (error: unknown) => {
   return '잠시 후 다시 시도해주세요.'
 }
 
-// 내 부스 한 줄의 포스터 버튼: 없으면 "포스터 올리기", 있으면 "포스터 바꾸기" + "포스터 삭제"
-function BoothPosterButtons({ booth }: { booth: Booth }) {
+type BoothPosterButtonsProps = {
+  booth: Booth
+  onChange?: (booth: Booth) => void // 올리기·삭제가 끝나면 서버가 돌려준 부스 정보를 알려줌
+}
+
+// 부스 하나의 포스터 버튼 (내 정보 페이지, 관리자의 포스터 카드): 없으면 "포스터 올리기", 있으면 "포스터 바꾸기" + "포스터 삭제"
+function BoothPosterButtons({ booth, onChange }: BoothPosterButtonsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null) // 숨겨 둔 파일 선택 칸
   const [hasPoster, setHasPoster] = useState(Boolean(booth.posterUrl))
   const [isBusy, setIsBusy] = useState(false) // 요청 중에는 버튼을 막음
@@ -43,6 +48,7 @@ function BoothPosterButtons({ booth }: { booth: Booth }) {
     try {
       const updated = await request()
       setHasPoster(Boolean(updated.posterUrl))
+      onChange?.(updated)
       setNotice(successMessage)
     } catch (caught) {
       console.error(caught) // 자세한 원인은 개발자 도구에서만 확인
