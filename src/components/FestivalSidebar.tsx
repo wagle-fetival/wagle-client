@@ -8,6 +8,7 @@ export type SidebarItem =
   | 'grade-3'
   | 'event-booth'
   | 'poster'
+  | 'chat'
   | 'performances'
   | 'performance-apply'
   | 'chat'
@@ -38,7 +39,15 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
           />
         ))}
         {/* 팀원(#13)이 만든 이벤트 부스 페이지 */}
-        <MenuLink to="/festival/booth" label="이벤트 부스" isActive={active === 'event-booth'} />
+        <MenuLink
+          to="/dongbaek/event-booth"
+          label="이벤트 부스"
+          isActive={active === 'event-booth'}
+        />
+      </MenuGroup>
+
+      <MenuGroup title="소통과 기록">
+        <MenuLink to="/dongbaek/chat" label="실시간 채팅" isActive={active === 'chat'} />
       </MenuGroup>
 
       <MenuGroup title="공연">
