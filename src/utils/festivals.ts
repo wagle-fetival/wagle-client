@@ -7,7 +7,8 @@ export const UPCOMING_FESTIVALS: UpcomingFestival[] = [
     name: '동백제',
     intro: '부스와 공연이 함께 열리는 학교 축제',
     href: '/dongbaek',
-    startDate: '2026-11-13',
+    startDate: '2026-12-28',
+    endDate: '2026-12-28',
     place: '각 반 및 금봉관 2층 강당',
   },
   {
