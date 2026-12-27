@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { useLoginState } from '../hooks/useLoginState'
 import type { Page } from '../types/page'
-import { isLoggedIn } from '../utils/auth'
 
 type HeaderProps = {
   active: Page // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
@@ -21,14 +20,8 @@ const navItems: { id: Page; label: string; href: string }[] = [
 // 메인은 hashchange 신호로 화면을 바꾸는데, Link는 이 신호를 안 보내서 a 태그를 사용
 // 로그아웃은 내 정보 페이지(/mypage)에 있음
 function Header({ active }: HeaderProps) {
-  const [loggedIn, setLoggedIn] = useState(() => isLoggedIn())
-
-  // 다른 탭에서 로그인·로그아웃하면 이 탭의 헤더도 맞춰 바꿈
-  useEffect(() => {
-    const syncAuthState = () => setLoggedIn(isLoggedIn())
-    window.addEventListener('storage', syncAuthState)
-    return () => window.removeEventListener('storage', syncAuthState)
-  }, [])
+  // 서버에서 확인한 로그인 상태 (같은 탭·다른 탭에서 바뀌어도 바로 반영됨)
+  const loginState = useLoginState()
 
   return (
     // sticky: 스크롤해도 위에 붙어 있음 / 아래 선 wg-line, 흰 배경
@@ -55,8 +48,9 @@ function Header({ active }: HeaderProps) {
         </nav>
 
         {/* ml-auto: 휴대폰에서 메뉴가 숨겨져도 오른쪽 끝에 붙음 */}
+        {/* 로그인 확인 중('checking')에는 비워 둠 → "내 정보"가 잠깐 보였다가 바뀌지 않음 */}
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {loggedIn ? (
+          {loginState === 'loggedIn' && (
             // 내 정보: 사람 그림 + 글자, 지금 내 정보 페이지면 갈색 글자
             <Link
               to="/mypage"
@@ -80,7 +74,8 @@ function Header({ active }: HeaderProps) {
               </svg>
               내 정보
             </Link>
-          ) : (
+          )}
+          {loginState === 'loggedOut' && (
             // 로그인 버튼: 갈색으로 꽉 찬 버튼 (높이 41px, 좌우 19px, 모서리 7px)
             <Link
               to="/login"

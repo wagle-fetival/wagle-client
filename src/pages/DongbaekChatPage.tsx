@@ -1,6 +1,7 @@
 import FestivalLayout from '../components/FestivalLayout'
 import FestivalSidebar from '../components/FestivalSidebar'
 import { ChatRoom } from './SportsChatPage'
+import { isFestivalInPeriod } from '../utils/festivalPeriod'
 
 export default function DongbaekChatPage() {
   return (
@@ -13,7 +14,13 @@ export default function DongbaekChatPage() {
           </h1>
           <p className="leading-[1.6] text-wg-sub">동백제에 온 모두가 함께 보는 채팅이에요.</p>
         </div>
-        <ChatRoom festivalName="동백제" />
+        {isFestivalInPeriod('동백제') ? (
+          <ChatRoom festivalName="동백제" />
+        ) : (
+          <p className="rounded-xl border border-wg-border bg-white px-6 py-12 text-center text-[15px] text-wg-sub">
+            축제 기간에만 실시간 채팅을 이용할 수 있어요.
+          </p>
+        )}
       </div>
     </FestivalLayout>
   )

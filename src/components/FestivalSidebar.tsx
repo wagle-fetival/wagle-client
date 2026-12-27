@@ -1,4 +1,4 @@
-import { ComingSoon, MenuGroup, MenuLink, SidebarFrame } from './SidebarMenu'
+import { MenuGroup, MenuLink, SidebarFrame } from './SidebarMenu'
 
 // 사이드바에서 선택될 수 있는 메뉴 이름
 export type SidebarItem =
@@ -7,6 +7,7 @@ export type SidebarItem =
   | 'grade-2'
   | 'grade-3'
   | 'event-booth'
+  | 'poster'
   | 'performances'
   | 'performance-apply'
   | 'chat'
@@ -15,7 +16,7 @@ type FestivalSidebarProps = {
   active: SidebarItem // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
 }
 
-// 동백제 왼쪽 메뉴 (부품은 SidebarMenu.tsx에서 가져옴, 묶음은 시안 DongHome.html을 따름)
+// 동백제 왼쪽 메뉴. 안내 메뉴는 제공하지 않고 실제 연결된 기능만 노출한다.
 function FestivalSidebar({ active }: FestivalSidebarProps) {
   return (
     <SidebarFrame label="동백제 메뉴">
@@ -26,7 +27,7 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
 
       <MenuGroup title="부스">
         {/* 팀원(#13)이 만든 부스 포스터 페이지 (팀원 틀을 써서 이 사이드바는 안 나옴 → 강조 없음) */}
-        <MenuLink to="/festival/poster" label="포스터 보러가기" />
+        <MenuLink to="/festival/poster" label="포스터 보러가기" isActive={active === 'poster'} />
         {/* 학년별 부스: 주소의 grade 값으로 서버에 학년별 조회를 함 (부스 응답의 grade 필드) */}
         {([1, 2, 3] as const).map((grade) => (
           <MenuLink
@@ -48,12 +49,6 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
           label="공연 신청하기"
           isActive={active === 'performance-apply'}
         />
-      </MenuGroup>
-
-      {/* 안내, 실시간 채팅: 아직 페이지가 없어서 흐리게 둠 */}
-      <MenuGroup title="소통과 기록">
-        <ComingSoon label="안내" />
-        <ComingSoon label="실시간 채팅" />
       </MenuGroup>
     </SidebarFrame>
   )
