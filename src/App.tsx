@@ -16,6 +16,8 @@ import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import EventBoothPage from './pages/festival/EventBoothPage'
 import PerformanceEditPage from './pages/festival/PerformanceEditPage'
 import BoothPosterPage from './pages/festival/BoothPosterPage'
+import DongbaekChatPage from './pages/DongbaekChatPage'
+import FestivalPeriodGuard from './components/FestivalPeriodGuard'
 import SportsBracketPage from './pages/SportsBracketPage'
 import SportsChatPage from './pages/SportsChatPage'
 import SportsHomePage from './pages/SportsHomePage'
@@ -31,8 +33,30 @@ function App() {
         <Route path="/" element={<MainPage />} />
 
         {/* 동백제 메인 페이지 (?grade=1 처럼 학년을 고를 수 있음) */}
-        <Route path="/dongbaek" element={<DongbaekPage />} />
-        <Route path="/dongbaek/event-booth" element={<EventBoothPage />} />
+        <Route
+          path="/dongbaek"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <DongbaekPage />
+            </FestivalPeriodGuard>
+          }
+        />
+        <Route
+          path="/dongbaek/event-booth"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <EventBoothPage />
+            </FestivalPeriodGuard>
+          }
+        />
+        <Route
+          path="/dongbaek/chat"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <DongbaekChatPage />
+            </FestivalPeriodGuard>
+          }
+        />
 
         {/* 동백제 공연정보 페이지 */}
         <Route path="/performances" element={<PerformancesPage />} />

@@ -1,14 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
 import Hero from '../components/Hero'
+import { useFestivals } from '../hooks/useFestivals'
 import type { UpcomingFestival } from '../types/festival'
 import type { Page } from '../types/page'
-import { formatFestivalDate, getDdayLabel } from '../utils/festivalDate'
+import {
+  formatFestivalDate,
+  getDdayLabel,
+  getFestivalStatus,
+  getTodayInKorea,
+} from '../utils/festivalDate'
 // 축제 일정 목록 (동백제 축제 홈 위쪽과 같이 씀)
-import { UPCOMING_FESTIVALS } from '../utils/festivals'
+import { applyServerDates, sortFestivals, UPCOMING_FESTIVALS } from '../utils/festivals'
 
 // 동백제 화면의 탭 (부스 목록은 /dongbaek 페이지로 옮겨짐)
 type BoothView = 'register' | 'confirm'
@@ -162,6 +168,19 @@ function MainPage() {
 
 // 홈 화면 (시안 Main.html): 소개 + 다가오는 축제 카드 4장
 function HomePage() {
+  const { state } = useFestivals()
+  const today = getTodayInKorea()
+
+  // 서버 요청이 실패하면 코드에 적힌 날짜로 보여줌
+  const festivals = sortFestivals(
+    state.status === 'success' ? applyServerDates(state.festivals) : UPCOMING_FESTIVALS,
+    today,
+  )
+  // 정렬했으므로 처음 찾은 것이 진행 중이거나 가장 가까운 축제
+  const mainFestival = festivals.find(({ startDate, endDate }) =>
+    ['ongoing', 'upcoming'].includes(getFestivalStatus(startDate, endDate, today)),
+  )
+
   return (
     // 최대 폭 1156px, 위 61px / 아래 82px 여백 (휴대폰은 아래 메뉴에 가리지 않게 아래 여백을 더 줌)
     <main className="mx-auto flex max-w-289 flex-col gap-15.25 px-6.75 pt-15.25 pb-28 text-sm break-keep lg:pb-20.5">
@@ -182,13 +201,22 @@ function HomePage() {
           응원 톡으로 함께 즐겨보세요.
         </p>
         <div className="flex flex-wrap gap-2">
-          {/* 갈색 꽉 찬 버튼 */}
-          <Link
-            to="/dongbaek"
-            className="inline-flex min-h-11 items-center justify-center rounded-wg-btn bg-wg-primary px-5.5 font-semibold whitespace-nowrap text-white"
-          >
-            동백제 보러가기
-          </Link>
+          {/* 갈색 꽉 찬 버튼: 진행 중이거나 가장 가까운 축제로 이동 */}
+          {state.status === 'loading' ? (
+            // 불러오는 동안 버튼 자리만 잡아 둠 (다른 축제 이름이 잠깐 보이지 않게)
+            <span aria-hidden="true" className="min-h-11 w-36 rounded-wg-btn bg-wg-tint" />
+          ) : mainFestival?.href ? (
+            <FestivalLink
+              href={mainFestival.href}
+              className="inline-flex min-h-11 items-center justify-center rounded-wg-btn bg-wg-primary px-5.5 font-semibold whitespace-nowrap text-white"
+            >
+              {mainFestival.name} 보러가기
+            </FestivalLink>
+          ) : (
+            <p className="flex min-h-11 items-center pr-2 font-semibold text-wg-sub">
+              다가오는 축제가 없어요
+            </p>
+          )}
           {/* 흰 테두리 버튼 */}
           <Link
             to="/performances"
@@ -202,24 +230,50 @@ function HomePage() {
       {/* 다가오는 축제: 넓은 화면은 2칸, 좁은 화면은 1칸 */}
       <section className="flex flex-col gap-4.25">
         <h2 className="text-[19px] font-bold tracking-[-0.01em] text-wg-primary">다가오는 축제</h2>
-        <ul className="grid gap-4.75 md:grid-cols-2">
-          {UPCOMING_FESTIVALS.map((festival) => (
-            <li key={festival.name}>
-              <FestivalCard festival={festival} />
-            </li>
-          ))}
-        </ul>
+        {state.status === 'loading' ? (
+          <p className="text-wg-sub">축제 일정을 불러오고 있어요...</p>
+        ) : (
+          <ul className="grid gap-4.75 md:grid-cols-2">
+            {festivals.map((festival) => (
+              <li key={festival.name}>
+                <FestivalCard festival={festival} today={today} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   )
 }
 
-// 축제 카드: 이름 + 한 줄 소개 + 오른쪽 위 D-day + 일시·장소
+type FestivalLinkProps = {
+  href: string // 누르면 갈 주소
+  className: string
+  children: ReactNode
+}
+
+// 메인 안의 화면(/#이름)은 hashchange 신호가 필요해서 a 태그, 다른 페이지는 Link
+function FestivalLink({ href, className, children }: FestivalLinkProps) {
+  if (href.startsWith('/#')) {
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    )
+  }
+  return (
+    <Link to={href} className={className}>
+      {children}
+    </Link>
+  )
+}
+
+// 축제 카드: 이름 + 한 줄 소개 + 오른쪽 위 상태 배지 + 일시·장소
 // 페이지가 있으면 누를 수 있는 링크, 없으면 그냥 상자
-function FestivalCard({ festival }: { festival: UpcomingFestival }) {
+function FestivalCard({ festival, today }: { festival: UpcomingFestival; today: string }) {
   const { name, intro, href, startDate, endDate, place } = festival
-  const dday = startDate ? getDdayLabel(startDate, endDate) : null // 날짜가 있을 때만
-  const isEnded = dday === '종료'
+  const badge = getDdayLabel(startDate, endDate, today) // D-6, 진행 중, 종료, 일정 등록 전
+  const isGray = badge === '종료' || badge === '일정 등록 전'
 
   const content = (
     <>
@@ -228,14 +282,12 @@ function FestivalCard({ festival }: { festival: UpcomingFestival }) {
           <strong className="text-xl font-bold tracking-[-0.01em] text-wg-primary">{name}</strong>
           <span className="text-wg-sub">{intro}</span>
         </span>
-        {/* D-day 배지: 끝난 축제는 회색 */}
-        {dday && (
-          <span
-            className={`inline-flex h-5.75 shrink-0 items-center rounded-wg-badge px-2 text-[13px] font-semibold whitespace-nowrap ${isEnded ? 'bg-wg-gray text-wg-sub' : 'bg-wg-tint text-wg-primary'}`}
-          >
-            {dday}
-          </span>
-        )}
+        {/* 상태 배지: 끝났거나 일정이 없으면 회색 */}
+        <span
+          className={`inline-flex h-5.75 shrink-0 items-center rounded-wg-badge px-2 text-[13px] font-semibold whitespace-nowrap ${isGray ? 'bg-wg-gray text-wg-sub' : 'bg-wg-tint text-wg-primary'}`}
+        >
+          {badge}
+        </span>
       </span>
       {/* 일시·장소: 이름 칸 29px + 값 */}
       <span className="flex flex-col gap-1.25">
@@ -261,9 +313,9 @@ function FestivalCard({ festival }: { festival: UpcomingFestival }) {
 
   return (
     // 누를 수 있는 카드: 마우스를 올리면 테두리가 갈색으로
-    <Link to={href} className={`${cardStyle} transition-colors hover:border-wg-primary`}>
+    <FestivalLink href={href} className={`${cardStyle} transition-colors hover:border-wg-primary`}>
       {content}
-    </Link>
+    </FestivalLink>
   )
 }
 
