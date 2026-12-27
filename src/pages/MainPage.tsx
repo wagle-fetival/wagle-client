@@ -95,9 +95,9 @@ function MainPage() {
   )
 
   return (
-    // 홈은 새 시안(흰 배경, 진한 글자), 나머지 # 화면은 아직 예전 디자인
+    // 홈과 DevFest는 새 시안(흰 배경, 진한 글자), 나머지 화면은 기존 디자인
     <div
-      className={`min-h-screen ${page === 'home' ? 'bg-white text-wg-text' : 'bg-wagle-paper text-wagle-brown'}`}
+      className={`min-h-screen ${page === 'home' || page === 'devfest' ? 'bg-white text-wg-text' : 'bg-wagle-paper text-wagle-brown'}`}
     >
       <Header active={page} />
 
@@ -287,28 +287,35 @@ function FestivalPage({
   onQueryChange: (value: string) => void
 }) {
   const isIdeaFestival = variant === 'ape'
+  const isDevFest = variant === 'devfest'
   const heroClass = isIdeaFestival
     ? 'border border-[#ead9b9] bg-[#fff7df] text-wg-primary'
-    : 'bg-wg-primary text-white'
-  const accentClass = isIdeaFestival ? 'text-[#a66b2d]' : 'text-wg-gold'
+    : isDevFest
+      ? 'border border-wg-border bg-white text-wg-text'
+      : 'bg-wg-primary text-white'
+  const accentClass = isIdeaFestival
+    ? 'text-[#a66b2d]'
+    : isDevFest
+      ? 'text-wg-accent'
+      : 'text-wg-gold'
   return (
     <>
       <section
-        className={`relative overflow-hidden rounded-3xl px-6 py-8 md:px-10 md:py-11 ${heroClass}`}
+        className={`relative overflow-hidden rounded-xl px-6 py-8 md:px-10 md:py-10 ${heroClass}`}
       >
         <div
-          className={`pointer-events-none absolute -right-10 -top-16 size-48 rounded-full blur-2xl ${isIdeaFestival ? 'bg-[#f2c66d]/40' : 'bg-wg-gold/30'}`}
+          className={`pointer-events-none absolute -right-10 -top-16 size-48 rounded-full blur-2xl ${isIdeaFestival ? 'bg-[#f2c66d]/40' : isDevFest ? 'bg-wg-tint' : 'bg-wg-gold/30'}`}
         />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <span className={`text-xs font-bold tracking-[0.2em] ${accentClass}`}>{tag}</span>
             <h1
-              className={`mt-3 font-wg-display text-4xl font-bold tracking-tight md:text-6xl ${isIdeaFestival ? 'text-wg-primary' : 'text-white'}`}
+              className={`mt-3 font-wg-display text-4xl font-bold tracking-tight md:text-6xl ${isIdeaFestival || isDevFest ? 'text-wg-primary' : 'text-white'}`}
             >
               {title}
             </h1>
             <p
-              className={`mt-3 max-w-lg text-sm leading-7 ${isIdeaFestival ? 'text-wg-sub' : 'text-white/75'}`}
+                className={`mt-3 max-w-lg text-sm leading-7 ${isIdeaFestival || isDevFest ? 'text-wg-sub' : 'text-white/75'}`}
             >
               {subtitle}
             </p>
@@ -317,6 +324,17 @@ function FestivalPage({
             <div className="rounded-2xl border border-[#ead9b9] bg-white/70 px-5 py-4 text-center">
               <span className="text-3xl">💡</span>
               <p className="mt-1 text-xs font-semibold text-wg-sub">아이디어를 현실로</p>
+            </div>
+          ) : isDevFest ? (
+            <div className="grid grid-cols-2 gap-2 text-center text-xs text-wg-sub">
+              <div className="rounded-xl border border-wg-border bg-wg-gray px-5 py-3">
+                <strong className="block text-2xl text-wg-primary">{totalCount}</strong>
+                참가 팀
+              </div>
+              <div className="rounded-xl border border-wg-border bg-wg-gray px-5 py-3">
+                <strong className="block text-2xl text-wg-primary">2026</strong>
+                페스티벌
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 text-center text-xs text-white/70">
@@ -342,7 +360,7 @@ function FestivalPage({
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          className="w-full rounded-full border border-[#e5d8ca] bg-white px-5 py-3 outline-none focus:border-wagle-taupe sm:max-w-[300px]"
+            className="w-full rounded-wg-btn border border-wg-border bg-white px-5 py-3 outline-none focus:border-wg-primary sm:max-w-[300px]"
           placeholder="팀 이름 검색"
           aria-label="팀 이름 검색"
         />
@@ -356,10 +374,10 @@ function FestivalPage({
           {list.map(([name, desc]) => (
             <article
               key={name}
-              className={`flex min-h-[112px] items-center gap-4 rounded-2xl border bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5 ${isIdeaFestival ? 'border-[#ead9b9]' : 'border-wg-border'}`}
+              className={`flex min-h-[112px] items-center gap-4 rounded-xl border bg-white p-5 shadow-card transition-transform hover:-translate-y-0.5 ${isIdeaFestival ? 'border-[#ead9b9]' : 'border-wg-border'}`}
             >
               <div
-                className={`grid size-[50px] shrink-0 place-items-center rounded-2xl text-sm font-extrabold ${isIdeaFestival ? 'bg-[#f2c66d] text-wg-primary' : 'bg-wg-primary text-white'}`}
+                className={`grid size-[50px] shrink-0 place-items-center rounded-xl text-sm font-extrabold ${isIdeaFestival ? 'bg-[#f2c66d] text-wg-primary' : 'bg-wg-tint text-wg-primary'}`}
               >
                 {name.slice(0, 2)}
               </div>
