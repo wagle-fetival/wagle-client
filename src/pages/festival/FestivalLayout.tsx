@@ -19,8 +19,8 @@ export default function FestivalLayout({
     <div className="min-h-screen bg-wagle-paper text-wagle-brown">
       <header className="border-b border-wagle-line bg-white/80 px-5 py-5 md:px-12">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <Link to="/" aria-label="와글 홈">
-            <img src="/logo.png" alt="와글" className="h-8 w-auto" />
+          <Link to="/" className="text-xl font-extrabold">
+            와글
           </Link>
           <button
             onClick={() => navigate(-1)}
