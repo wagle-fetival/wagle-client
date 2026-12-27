@@ -101,9 +101,9 @@ function MainPage() {
   )
 
   return (
-    // 홈과 DevFest는 새 시안(흰 배경, 진한 글자), 나머지 화면은 기존 디자인
+    // 홈·Idea Festival·DevFest는 새 시안(흰 배경, 진한 글자), 나머지 화면은 기존 디자인
     <div
-      className={`min-h-screen ${page === 'home' || page === 'devfest' ? 'bg-white text-wg-text' : 'bg-wagle-paper text-wagle-brown'}`}
+      className={`min-h-screen ${page === 'home' || page === 'ape' || page === 'devfest' ? 'bg-white text-wg-text' : 'bg-wagle-paper text-wagle-brown'}`}
     >
       <Header active={page} />
 
