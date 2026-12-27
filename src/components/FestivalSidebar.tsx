@@ -10,6 +10,7 @@ export type SidebarItem =
   | 'poster'
   | 'performances'
   | 'performance-apply'
+  | 'chat'
 
 type FestivalSidebarProps = {
   active: SidebarItem // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
