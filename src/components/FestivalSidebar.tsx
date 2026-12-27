@@ -16,7 +16,7 @@ type FestivalSidebarProps = {
   active: SidebarItem // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
 }
 
-// 동백제 왼쪽 메뉴 (부품은 SidebarMenu.tsx에서 가져옴, 묶음은 시안 DongHome.html을 따름)
+// 동백제 왼쪽 메뉴. 안내 메뉴는 제공하지 않고 실제 연결된 기능만 노출한다.
 function FestivalSidebar({ active }: FestivalSidebarProps) {
   return (
     <SidebarFrame label="동백제 메뉴">
