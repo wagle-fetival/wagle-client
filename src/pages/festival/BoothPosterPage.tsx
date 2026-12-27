@@ -1,9 +1,7 @@
-import FestivalLayout from '../../components/FestivalLayout'
-import FestivalSidebar from '../../components/FestivalSidebar'
-
+import FestivalLayout from './FestivalLayout'
 export default function BoothPosterPage() {
   return (
-    <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active="poster" />}>
+    <FestivalLayout section="poster">
       <div className="rounded-3xl border border-[#eadbca] bg-white p-6 shadow-card md:p-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
