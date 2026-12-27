@@ -54,7 +54,7 @@ function SportsChatPage() {
 }
 
 // 채팅 상자: 메시지 목록 + 아래 입력칸
-function ChatRoom() {
+export function ChatRoom() {
   const { state, messages, lock, myUserId, retry, send } = useChat('체육대회')
   const [text, setText] = useState('')
   const [error, setError] = useState('')
