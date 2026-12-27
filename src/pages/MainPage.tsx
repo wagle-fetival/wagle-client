@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
+import { MenuGroup, MenuLink, SidebarFrame } from '../components/SidebarMenu'
 import Hero from '../components/Hero'
 import { useFestivals } from '../hooks/useFestivals'
 import type { UpcomingFestival } from '../types/festival'
@@ -110,7 +111,9 @@ function MainPage() {
       {page === 'home' ? (
         <HomePage />
       ) : (
-        <main className="mx-auto max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
+        <div className="flex flex-col lg:flex-row">
+          {page === 'devfest' && <DevFestSidebar />}
+          <main className="mx-auto w-full max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
           {(page === 'ape' || page === 'devfest') && (
             <FestivalPage
               variant={page}
@@ -158,11 +161,35 @@ function MainPage() {
               </div>
             </>
           )}
-        </main>
+          </main>
+        </div>
       )}
 
       <BottomNav active={page} />
     </div>
+  )
+}
+
+function DevFestSidebar() {
+  return (
+    <SidebarFrame label="DevFest 메뉴">
+      <MenuGroup title="DevFest">
+        <MenuLink to="/#devfest" label="축제 홈" isActive />
+        <MenuLink to="/#devfest" label="참가 팀" />
+      </MenuGroup>
+      <MenuGroup title="부스">
+        <MenuLink to="/#devfest" label="부스 보기" />
+        <MenuLink to="/#devfest" label="부스 등록" />
+      </MenuGroup>
+      <MenuGroup title="공연">
+        <MenuLink to="/#devfest" label="공연 순서" />
+        <MenuLink to="/#devfest" label="공연 등록" />
+      </MenuGroup>
+      <MenuGroup title="소통과 기록">
+        <MenuLink to="/#devfest" label="응원 톡" />
+        <MenuLink to="/#devfest" label="명예의 전당" />
+      </MenuGroup>
+    </SidebarFrame>
   )
 }
 
