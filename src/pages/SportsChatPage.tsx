@@ -47,15 +47,15 @@ function SportsChatPage() {
           <p className="leading-[1.6] text-wg-sub">체육대회에 온 모두가 함께 보는 채팅이에요.</p>
         </div>
 
-        <ChatRoom festivalName="체육대회" />
+        <ChatRoom />
       </div>
     </FestivalLayout>
   )
 }
 
 // 채팅 상자: 메시지 목록 + 아래 입력칸
-export function ChatRoom({ festivalName }: { festivalName: string }) {
-  const { state, messages, lock, myUserId, retry, send } = useChat(festivalName)
+function ChatRoom() {
+  const { state, messages, lock, myUserId, retry, send } = useChat('체육대회')
   const [text, setText] = useState('')
   const [error, setError] = useState('')
   const [isSending, setIsSending] = useState(false)
