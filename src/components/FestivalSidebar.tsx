@@ -49,7 +49,6 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
           isActive={active === 'performance-apply'}
         />
       </MenuGroup>
-
     </SidebarFrame>
   )
 }
