@@ -2,8 +2,8 @@ import FestivalLayout from '../components/FestivalLayout'
 import SportsHallOfFame from '../components/SportsHallOfFame'
 import SportsSidebar from '../components/SportsSidebar'
 
-// 체육대회 명예의 전당 페이지 (시안 SportHallOfFame.html): /sports
-// 종목별 1등 팀과 참가 팀을 보여줌 (대진표는 /sports/bracket → SportsBracketPage)
+// 체육대회 명예의 전당 페이지 (시안 SportHallOfFame.html): /sports/hall-of-fame
+// 종목별 1등 팀과 참가 팀을 보여줌 (축제 홈은 /sports, 대진표는 /sports/bracket)
 function SportsPage() {
   return (
     <FestivalLayout festival="sports" sidebar={<SportsSidebar active="hallOfFame" />}>

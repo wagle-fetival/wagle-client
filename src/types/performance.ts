@@ -9,3 +9,14 @@ export type Performance = {
   genre: string | null // 장르 (예: 밴드, 댄스). 없으면 null
   locationName: string | null // 공연 장소 이름 (예: 금봉관 강당). 없으면 null
 }
+
+// 학생 공연 등록 요청 (서버 PerformanceCreateRequest 중 보내는 값만)
+// 팀 결정: 공연 시간·장소는 관리자만 정해서 startTime, endTime, locationId는 보내지 않음
+// userId도 보내지 않음 (로그인 세션으로 서버가 알 수 있는지 백엔드 확인 필요)
+export type PerformanceCreateRequest = {
+  festivalId: number
+  performer: string // 공연 팀 이름
+  genre?: string // 장르 (선택: 비어 있으면 아예 안 보냄)
+  description: string // 공연 소개
+  password: string // 수정·삭제할 때 필요한 비밀번호
+}
