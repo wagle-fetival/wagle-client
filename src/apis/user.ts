@@ -1,8 +1,16 @@
 import type { User } from '../types/user'
 import { api } from './client'
 
+let meRequest: Promise<User> | null = null // 지금 진행 중인 내 정보 요청
+
 // 내 정보 가져오기 (로그인했으면 200 + User, 아니면 401)
-export const getMe = () => api.get<User>('/api/users/me')
+// 헤더와 페이지가 동시에 불러도 요청은 한 번만 보내고 결과를 같이 씀 (끝나면 비워서 다음엔 새로 요청)
+export const getMe = () => {
+  meRequest ??= api.get<User>('/api/users/me').finally(() => {
+    meRequest = null
+  })
+  return meRequest
+}
 
 // 이름은 DataGSM 로그인 때 실명으로 저장되고 실명제라서 화면에서 바꾸지 않음 (이름 수정 함수 없음)
 
