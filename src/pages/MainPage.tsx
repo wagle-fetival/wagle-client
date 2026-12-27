@@ -315,7 +315,7 @@ function FestivalPage({
               {title}
             </h1>
             <p
-                className={`mt-3 max-w-lg text-sm leading-7 ${isIdeaFestival || isDevFest ? 'text-wg-sub' : 'text-white/75'}`}
+              className={`mt-3 max-w-lg text-sm leading-7 ${isIdeaFestival || isDevFest ? 'text-wg-sub' : 'text-white/75'}`}
             >
               {subtitle}
             </p>
@@ -360,7 +360,7 @@ function FestivalPage({
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-            className="w-full rounded-wg-btn border border-wg-border bg-white px-5 py-3 outline-none focus:border-wg-primary sm:max-w-[300px]"
+          className="w-full rounded-wg-btn border border-wg-border bg-white px-5 py-3 outline-none focus:border-wg-primary sm:max-w-[300px]"
           placeholder="팀 이름 검색"
           aria-label="팀 이름 검색"
         />
