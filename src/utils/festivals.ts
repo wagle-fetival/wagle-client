@@ -7,7 +7,8 @@ export const UPCOMING_FESTIVALS: UpcomingFestival[] = [
     name: '동백제',
     intro: '부스와 공연이 함께 열리는 학교 축제',
     href: '/dongbaek',
-    startDate: '2026-11-13',
+    startDate: '2026-12-28',
+    endDate: '2026-12-28',
     place: '각 반 및 금봉관 2층 강당',
   },
   {
@@ -29,7 +30,8 @@ export const UPCOMING_FESTIVALS: UpcomingFestival[] = [
     name: '체육대회',
     intro: '종목별 대진표와 1등 팀을 보는 날',
     href: '/sports',
-    startDate: null,
+    startDate: '2026-12-28',
+    endDate: '2026-12-28',
     place: null,
   },
 ]
