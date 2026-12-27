@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { getBooths } from '../apis/booth'
 import { getFestivals } from '../apis/festival'
 import { getPerformances } from '../apis/performance'
+import type { Booth } from '../types/booth'
 import { checkArray } from '../utils/checkArray'
 
 // 내 정보 페이지 목록의 한 줄
@@ -12,6 +13,7 @@ export type MyItem = {
   lead: string // 왼쪽 큰 글자: 부스·공연 모두 장소 이름 (없으면 '미정')
   title: string // 부스 이름 / 공연 팀 이름
   detail: string // '부스 · 동백제 · 음식' (없는 값은 빠짐)
+  booth?: Booth // 부스 줄에만 있음 (포스터 버튼에서 씀)
 }
 
 // 화면이 가질 수 있는 상태 (목록은 성공했을 때만 있음)
@@ -44,6 +46,7 @@ export function useMyItems(userId: number) {
               lead: getLocationName(booth.locationName),
               title: booth.name,
               detail: ['부스', festival.name, booth.categoryName].filter(Boolean).join(' · '),
+              booth,
             })),
         ),
         // 공연은 시작 시간 순서로 (시간은 화면에 표시하지 않음 - 팀 피드백)
