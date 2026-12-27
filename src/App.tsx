@@ -16,6 +16,13 @@ import PerformanceApplyPage from './pages/PerformanceApplyPage'
 import EventBoothPage from './pages/festival/EventBoothPage'
 import PerformanceEditPage from './pages/festival/PerformanceEditPage'
 import BoothPosterPage from './pages/festival/BoothPosterPage'
+import DongbaekChatPage from './pages/DongbaekChatPage'
+import FestivalPeriodGuard from './components/FestivalPeriodGuard'
+import SportsBracketPage from './pages/SportsBracketPage'
+import SportsChatPage from './pages/SportsChatPage'
+import SportsHomePage from './pages/SportsHomePage'
+import SportsPerformanceFormPage from './pages/SportsPerformanceFormPage'
+import SportsPerformancesPage from './pages/SportsPerformancesPage'
 import SportsPage from './pages/SportsPage'
 
 function App() {
@@ -26,14 +33,46 @@ function App() {
         <Route path="/" element={<MainPage />} />
 
         {/* 동백제 메인 페이지 (?grade=1 처럼 학년을 고를 수 있음) */}
-        <Route path="/dongbaek" element={<DongbaekPage />} />
+        <Route
+          path="/dongbaek"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <DongbaekPage />
+            </FestivalPeriodGuard>
+          }
+        />
+        <Route
+          path="/dongbaek/event-booth"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <EventBoothPage />
+            </FestivalPeriodGuard>
+          }
+        />
+        <Route
+          path="/dongbaek/chat"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <DongbaekChatPage />
+            </FestivalPeriodGuard>
+          }
+        />
 
         {/* 동백제 공연정보 페이지 */}
         <Route path="/performances" element={<PerformancesPage />} />
         <Route path="/performance-apply" element={<PerformanceApplyPage />} />
 
-        {/* 체육대회 메인 페이지 (종목별 1등 명예의 전당) */}
-        <Route path="/sports" element={<SportsPage />} />
+        {/* 체육대회 축제 홈 (종목별 결과 + 대진표·공연 팀 바로 가기) */}
+        <Route path="/sports" element={<SportsHomePage />} />
+        {/* 체육대회 대진표 페이지 (?sport=basketball 처럼 종목을 고를 수 있음) */}
+        <Route path="/sports/bracket" element={<SportsBracketPage />} />
+        {/* 체육대회 명예의 전당 (종목별 1등 팀) */}
+        <Route path="/sports/hall-of-fame" element={<SportsPage />} />
+        {/* 체육대회 공연 팀, 공연 등록 (등록은 로그인 필요) */}
+        <Route path="/sports/performances" element={<SportsPerformancesPage />} />
+        <Route path="/sports/performances/new" element={<SportsPerformanceFormPage />} />
+        {/* 체육대회 응원 톡 (보내기는 로그인 필요, 보기는 누구나) */}
+        <Route path="/sports/chat" element={<SportsChatPage />} />
 
         {/* 로그인 페이지 (DataGSM 로그인만 있음, 회원가입은 없음) */}
         <Route path="/login" element={<LoginPage />} />

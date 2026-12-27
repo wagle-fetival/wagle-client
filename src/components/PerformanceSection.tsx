@@ -11,9 +11,14 @@ function EmptyState({ title, description }: { title: string; description: string
   )
 }
 
+type PerformanceSectionProps = {
+  festivalName?: string // 어느 축제의 공연인지 (안 적으면 동백제)
+}
+
 // 공연 팀: 불러오는 중 / 에러 / 축제 없음 / 빈 목록 / 팀 카드 목록 중 하나를 보여줌
-function PerformanceSection() {
-  const { state, retry } = usePerformances('동백제') // 동백제 공연만 조회 (지금 로직 그대로)
+// 동백제(/performances)와 체육대회(/sports/performances)가 같이 씀
+function PerformanceSection({ festivalName = '동백제' }: PerformanceSectionProps) {
+  const { state, retry } = usePerformances(festivalName) // 이 축제의 공연만 조회
 
   // 1. 불러오는 중: 회색 카드 4개가 깜빡임 (부스 목록과 같은 모양)
   if (state.status === 'loading') {
