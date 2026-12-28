@@ -5,6 +5,8 @@ import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
 import { MenuGroup, MenuLink, SidebarFrame } from '../components/SidebarMenu'
 import Hero from '../components/Hero'
+import BoothSection from '../components/BoothSection'
+import PerformanceSection from '../components/PerformanceSection'
 import { useFestivals } from '../hooks/useFestivals'
 import type { UpcomingFestival } from '../types/festival'
 import type { Page } from '../types/page'
@@ -19,6 +21,7 @@ import { applyServerDates, sortFestivals, UPCOMING_FESTIVALS } from '../utils/fe
 
 // 동백제 화면의 탭 (부스 목록은 /dongbaek 페이지로 옮겨짐)
 type BoothView = 'register' | 'confirm'
+type DevFestView = 'home' | 'teams' | 'booths' | 'booth-register' | 'performances' | 'performance-register' | 'chat' | 'hall'
 type Application = {
   team: string
   boothName: string
@@ -60,6 +63,11 @@ function pageFromHash(): Page {
   return ['home', 'devfest', 'ape', 'dongbaek', 'mypage', 'sports'].includes(key) ? key : 'home'
 }
 
+function devFestViewFromHash(): DevFestView {
+  const view = window.location.hash.replace('#devfest/', '') as DevFestView
+  return ['teams', 'booths', 'booth-register', 'performances', 'performance-register', 'chat', 'hall'].includes(view) ? view : 'home'
+}
+
 function readApplication(): Application | null {
   try {
     const value = localStorage.getItem('wagle_booth_application')
@@ -71,13 +79,17 @@ function readApplication(): Application | null {
 
 function MainPage() {
   const [page, setPage] = useState<Page>(pageFromHash)
+  const [devFestView, setDevFestView] = useState<DevFestView>(devFestViewFromHash)
   const [boothView, setBoothView] = useState<BoothView>('register')
   const [application, setApplication] = useState<Application | null>(readApplication)
   const [query, setQuery] = useState('')
   const [profileSaved, setProfileSaved] = useState(false)
 
   useEffect(() => {
-    const sync = () => setPage(pageFromHash())
+    const sync = () => {
+      setPage(pageFromHash())
+      setDevFestView(devFestViewFromHash())
+    }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
@@ -112,24 +124,22 @@ function MainPage() {
         <HomePage />
       ) : (
         <div className="flex flex-col lg:flex-row">
-          {page === 'devfest' && <DevFestSidebar />}
+          {page === 'devfest' && <DevFestSidebar active={devFestView} />}
           <main className="mx-auto w-full max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
-          {(page === 'ape' || page === 'devfest') && (
+          {page === 'devfest' ? (
+            <DevFestPage view={devFestView} teams={filteredTeams} />
+          ) : page === 'ape' ? (
             <FestivalPage
-              variant={page}
-              title={page === 'ape' ? 'Idea Festival' : 'DevFest'}
-              tag={page === 'ape' ? 'Idea Festival' : '소마고 축제'}
-              subtitle={
-                page === 'ape'
-                  ? '아이디어를 나누고 새로운 팀을 만나보세요'
-                  : '학생들의 프로젝트와 팀을 만나보세요'
-              }
+              variant="ape"
+              title="Idea Festival"
+              tag="Idea Festival"
+              subtitle="아이디어를 나누고 새로운 팀을 만나보세요"
               list={filteredTeams}
               totalCount={activeTeams.length}
               query={query}
               onQueryChange={setQuery}
             />
-          )}
+          ) : null}
           {page === 'dongbaek' && (
             <DongbaekPage
               view={boothView}
@@ -170,27 +180,51 @@ function MainPage() {
   )
 }
 
-function DevFestSidebar() {
+function DevFestSidebar({ active }: { active: DevFestView }) {
+  const link = (view: DevFestView) => `/#devfest${view === 'home' ? '' : `/${view}`}`
   return (
     <SidebarFrame label="DevFest 메뉴">
       <MenuGroup title="DevFest">
-        <MenuLink to="/#devfest" label="축제 홈" isActive />
-        <MenuLink to="/#devfest" label="참가 팀" />
+        <MenuLink to={link('home')} label="축제 홈" isActive={active === 'home'} />
+        <MenuLink to={link('teams')} label="참가 팀" isActive={active === 'teams'} />
       </MenuGroup>
       <MenuGroup title="부스">
-        <MenuLink to="/#devfest" label="부스 보기" />
-        <MenuLink to="/#devfest" label="부스 등록" />
+        <MenuLink to={link('booths')} label="부스 보기" isActive={active === 'booths'} />
+        <MenuLink to={link('booth-register')} label="부스 등록" isActive={active === 'booth-register'} />
       </MenuGroup>
       <MenuGroup title="공연">
-        <MenuLink to="/#devfest" label="공연 순서" />
-        <MenuLink to="/#devfest" label="공연 등록" />
+        <MenuLink to={link('performances')} label="공연 순서" isActive={active === 'performances'} />
+        <MenuLink to={link('performance-register')} label="공연 등록" isActive={active === 'performance-register'} />
       </MenuGroup>
       <MenuGroup title="소통과 기록">
-        <MenuLink to="/#devfest" label="응원 톡" />
-        <MenuLink to="/#devfest" label="명예의 전당" />
+        <MenuLink to={link('chat')} label="응원 톡" isActive={active === 'chat'} />
+        <MenuLink to={link('hall')} label="명예의 전당" isActive={active === 'hall'} />
       </MenuGroup>
     </SidebarFrame>
   )
+}
+
+function DevFestPage({ view, teams }: { view: DevFestView; teams: string[][] }) {
+  if (view === 'teams') return <DevFestPanel title="참가 팀"><TeamCards teams={teams} /></DevFestPanel>
+  if (view === 'booths') return <DevFestPanel title="부스 보기"><BoothSection festivalName="DevFest" grade={null} /></DevFestPanel>
+  if (view === 'performances') return <DevFestPanel title="공연 순서"><PerformanceSection festivalName="DevFest" /></DevFestPanel>
+  if (view === 'booth-register') return <DevFestPanel title="부스 등록"><RegistrationNotice label="부스" /></DevFestPanel>
+  if (view === 'performance-register') return <DevFestPanel title="공연 등록"><RegistrationNotice label="공연" /></DevFestPanel>
+  if (view === 'chat') return <DevFestPanel title="응원 톡"><RegistrationNotice label="응원 톡" /></DevFestPanel>
+  if (view === 'hall') return <DevFestPanel title="명예의 전당"><RegistrationNotice label="명예의 전당" /></DevFestPanel>
+  return <FestivalPage variant="devfest" title="DevFest" tag="소마고 축제" subtitle="학생들의 프로젝트와 팀을 만나보세요" list={teams} totalCount={teams.length} query="" onQueryChange={() => undefined} />
+}
+
+function DevFestPanel({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="pt-12"><h1 className="mb-8 text-3xl font-bold text-wg-primary">{title}</h1>{children}</section>
+}
+
+function RegistrationNotice({ label }: { label: string }) {
+  return <div className="rounded-2xl border border-wg-line p-8 text-wg-sub">{label} 등록 화면을 준비 중이에요.</div>
+}
+
+function TeamCards({ teams }: { teams: string[][] }) {
+  return <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{teams.map(([name, detail]) => <div key={name} className="rounded-2xl border border-wg-line p-6"><h2 className="text-xl font-bold">{name}</h2><p className="mt-2 text-wg-sub">{detail}</p></div>)}</div>
 }
 
 // 홈 화면 (시안 Main.html): 소개 + 다가오는 축제 카드 4장
