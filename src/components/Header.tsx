@@ -9,7 +9,7 @@ type HeaderProps = {
 
 // href: 누르면 갈 주소 (동백제·체육대회는 별도 페이지, 나머지는 메인 안의 화면)
 const navItems: { id: Page; label: string; href: string }[] = [
-  { id: 'ape', label: 'Idea Festival', href: '/#ape' },
+  { id: 'ape', label: 'Idea Festival', href: '/idea/home' },
   { id: 'devfest', label: 'DevFest', href: '/#devfest' },
   { id: 'dongbaek', label: '동백제', href: '/dongbaek' },
   { id: 'sports', label: '체육대회', href: '/sports' },

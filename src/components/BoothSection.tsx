@@ -4,6 +4,7 @@ import BoothCard from './BoothCard'
 
 type BoothSectionProps = {
   grade: Grade | null // 보여줄 학년 (null이면 전체)
+  festivalName?: string
 }
 
 // 부스 카드 2열 (md:grid-cols-2: 넓은 화면에서 2열, 카드 사이 19px)
@@ -27,8 +28,8 @@ const GROUPS: { grade: Grade | null; title: string }[] = [
 
 // 동백제 부스 목록 (제목 + 내용)
 // id="booths": 위쪽 "부스 보기" 버튼이 여기로 스크롤 (scroll-mt-20: 위에 붙은 헤더에 가리지 않게)
-function BoothSection({ grade }: BoothSectionProps) {
-  const { state, retry } = useBooths('동백제', grade)
+function BoothSection({ grade, festivalName = '동백제' }: BoothSectionProps) {
+  const { state, retry } = useBooths(festivalName, grade)
 
   return (
     <section id="booths" className="flex scroll-mt-20 flex-col gap-3.5">

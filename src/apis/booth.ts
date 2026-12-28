@@ -1,12 +1,24 @@
 import type { Booth, Grade } from '../types/booth'
 import { api } from './client'
 
+export type BoothCreateRequest = {
+  festivalId: number
+  userId: number
+  categoryId: number
+  locationId: number
+  name: string
+  description: string
+  grade?: number
+}
+
 // 한 축제의 부스 목록 가져오기 (로그인 없이 가능). grade를 주면 그 학년 부스만
 export const getBooths = (festivalId: number, grade: Grade | null) => {
   const query = new URLSearchParams({ festivalId: String(festivalId) }) // 주소 뒤 ?a=1&b=2 만들기
   if (grade) query.set('grade', String(grade))
   return api.get<Booth[]>(`/api/booths?${query}`)
 }
+
+export const createBooth = (body: BoothCreateRequest) => api.post<Booth>('/api/booths', body)
 
 // 부스 포스터 올리기·바꾸기 (로그인 필요): 프로필 사진처럼 FormData의 file 칸에 담아서 보냄
 export const uploadBoothPoster = (boothId: number, file: File) => {

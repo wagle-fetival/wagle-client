@@ -24,6 +24,7 @@ import SportsHomePage from './pages/SportsHomePage'
 import SportsPerformanceFormPage from './pages/SportsPerformanceFormPage'
 import SportsPerformancesPage from './pages/SportsPerformancesPage'
 import SportsPage from './pages/SportsPage'
+import IdeaFestivalPage from './pages/IdeaFestivalPage'
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
       <Routes>
         {/* 메인 페이지 */}
         <Route path="/" element={<MainPage />} />
+        <Route path="/idea/:page" element={<IdeaFestivalPage />} />
 
         {/* 동백제 메인 페이지 (?grade=1 처럼 학년을 고를 수 있음) */}
         <Route
