@@ -27,12 +27,11 @@ const GROUPS: { grade: Grade | null; title: string }[] = [
 ]
 
 // 동백제 부스 목록 (제목 + 내용)
-// id="booths": 위쪽 "부스 보기" 버튼이 여기로 스크롤 (scroll-mt-20: 위에 붙은 헤더에 가리지 않게)
 function BoothSection({ grade, festivalName = '동백제' }: BoothSectionProps) {
   const { state, retry } = useBooths(festivalName, grade)
 
   return (
-    <section id="booths" className="flex scroll-mt-20 flex-col gap-3.5">
+    <section className="flex flex-col gap-3.5">
       <h2 className="flex min-h-9.25 items-center text-lg font-bold tracking-[-0.01em] text-wg-primary">
         {grade ? `${grade}학년 부스` : '부스'}
       </h2>
@@ -45,10 +44,11 @@ type BoothListProps = {
   grade: Grade | null
   state: ReturnType<typeof useBooths>['state'] // useBooths가 돌려주는 상태 그대로
   onRetry: () => void
+  emptyText?: string // 부스가 없을 때 문구 (없으면 기본 문구)
 }
 
 // 불러오는 중 / 에러 / 축제 없음 / 빈 목록 / 부스 목록 중 하나를 보여줌 (지금 순서 그대로)
-function BoothList({ grade, state, onRetry }: BoothListProps) {
+export function BoothList({ grade, state, onRetry, emptyText }: BoothListProps) {
   // 1. 불러오는 중: 회색 카드 4개가 깜빡임 (animate-pulse)
   if (state.status === 'loading') {
     return (
@@ -86,7 +86,7 @@ function BoothList({ grade, state, onRetry }: BoothListProps) {
   if (state.booths.length === 0) {
     return (
       <p className="py-12 text-center text-wg-sub">
-        {grade ? `${grade}학년 부스가 아직 없어요.` : '아직 등록된 부스가 없어요.'}
+        {emptyText ?? (grade ? `${grade}학년 부스가 아직 없어요.` : '아직 등록된 부스가 없어요.')}
       </p>
     )
   }

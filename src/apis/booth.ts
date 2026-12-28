@@ -9,6 +9,7 @@ export type BoothCreateRequest = {
   name: string
   description: string
   grade?: number
+  password?: string // 부스를 수정·삭제할 때 쓰는 비밀번호
 }
 
 // 한 축제의 부스 목록 가져오기 (로그인 없이 가능). grade를 주면 그 학년 부스만
