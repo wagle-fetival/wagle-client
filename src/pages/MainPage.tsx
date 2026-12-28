@@ -8,7 +8,7 @@ import Hero from '../components/Hero'
 import BoothSection from '../components/BoothSection'
 import PerformanceSection from '../components/PerformanceSection'
 import { ChatRoom } from './SportsChatPage'
-import { createBooth } from '../apis/booth'
+import { createBooth, getBooths } from '../apis/booth'
 import { createPerformance } from '../apis/performance'
 import { findFestival } from '../apis/festival'
 import { getMe } from '../apis/user'
@@ -25,6 +25,8 @@ import {
 } from '../utils/festivalDate'
 // 축제 일정 목록 (동백제 축제 홈 위쪽과 같이 씀)
 import { applyServerDates, sortFestivals, UPCOMING_FESTIVALS } from '../utils/festivals'
+import BoothLocationPicker from '../components/BoothLocationPicker'
+import type { LocationItem } from '../types/location'
 
 // 동백제 화면의 탭 (부스 목록은 /dongbaek 페이지로 옮겨짐)
 type BoothView = 'register' | 'confirm'
@@ -332,30 +334,47 @@ function DevFestPanel({ title, children }: { title: string; children: ReactNode 
 function DevFestBoothForm() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [locations, setLocations] = useState<LocationItem[]>([])
+  const [selectedLocationId, setSelectedLocationId] = useState('')
+  const [occupiedNames, setOccupiedNames] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    Promise.all([findFestival('DevFest'), getLocations()])
+      .then(async ([festival, nextLocations]) => {
+        setLocations(nextLocations)
+        setSelectedLocationId(String(nextLocations[0]?.id ?? ''))
+        if (festival) {
+          const booths = await getBooths(festival.id, null)
+          setOccupiedNames(
+            new Set(booths.map((booth) => booth.locationName).filter(Boolean) as string[]),
+          )
+        }
+      })
+      .catch(() => setMessage('자리 정보를 불러오지 못했어요.'))
+  }, [])
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const formElement = event.currentTarget
     setBusy(true)
     setMessage('')
     try {
-      const form = new FormData(event.currentTarget)
-      const [festival, me, categories, locations] = await Promise.all([
+      const form = new FormData(formElement)
+      const [festival, me, categories] = await Promise.all([
         findFestival('DevFest'),
         getMe(),
         getCategories(),
-        getLocations(),
       ])
-      if (!festival || !categories[0] || !locations[0])
+      if (!festival || !categories[0] || !selectedLocationId)
         throw new Error('DevFest, 부스 분류 또는 위치 정보가 없습니다.')
       await createBooth({
         festivalId: festival.id,
         userId: me.userId,
         categoryId: categories[0].id,
-        locationId: locations[0].id,
+        locationId: Number(selectedLocationId),
         name: String(form.get('name')),
         description: String(form.get('description')),
       })
       setMessage('등록됐어요. 부스 보기에서 확인할 수 있습니다.')
-      event.currentTarget.reset()
+      formElement.reset()
       window.setTimeout(() => {
         window.location.hash = '#devfest/booths'
       }, 700)
@@ -389,6 +408,12 @@ function DevFestBoothForm() {
             placeholder="부스에서 진행할 활동을 소개해주세요."
           />
         </div>
+        <BoothLocationPicker
+          locations={locations}
+          selectedId={selectedLocationId}
+          occupiedNames={occupiedNames}
+          onChange={setSelectedLocationId}
+        />
       </div>
       <button
         disabled={busy}
@@ -406,10 +431,11 @@ function DevFestPerformanceForm() {
   const [message, setMessage] = useState('')
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const formElement = event.currentTarget
     setBusy(true)
     setMessage('')
     try {
-      const form = new FormData(event.currentTarget)
+      const form = new FormData(formElement)
       const [festival, me] = await Promise.all([findFestival('DevFest'), getMe()])
       if (!festival) throw new Error('DevFest 축제를 찾을 수 없습니다.')
       await createPerformance({
@@ -421,7 +447,7 @@ function DevFestPerformanceForm() {
         password: String(form.get('password')),
       })
       setMessage('등록됐어요. 공연 순서에서 확인할 수 있습니다.')
-      event.currentTarget.reset()
+      formElement.reset()
       window.setTimeout(() => {
         window.location.hash = '#devfest/performances'
       }, 700)

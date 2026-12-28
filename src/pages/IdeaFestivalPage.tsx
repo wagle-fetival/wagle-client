@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Header from '../components/Header'
 import { MenuGroup, MenuLink, SidebarFrame } from '../components/SidebarMenu'
-import { createBooth } from '../apis/booth'
+import { createBooth, getBooths } from '../apis/booth'
 import { findFestival } from '../apis/festival'
 import { getCategories } from '../apis/category'
 import { getLocations } from '../apis/location'
 import { getMe } from '../apis/user'
+import { useBooths } from '../hooks/useBooths'
 import type { Category } from '../types/category'
 import type { LocationItem } from '../types/location'
+import type { Booth } from '../types/booth'
+import BoothLocationPicker from '../components/BoothLocationPicker'
 
 const nav = [
   ['home', '축제 홈'],
@@ -18,11 +21,11 @@ const nav = [
   ['chat', '응원 톡'],
   ['hall', '명예의 전당'],
 ]
-const teams = ['와구리다', '피니온', '플러딩', 'THE', '스타트업', '8x8 Labs']
-
 export default function IdeaFestivalPage() {
   const page = useLocation().pathname.split('/')[2] || 'home'
   const title = nav.find(([key]) => key === page)?.[1] ?? 'Idea Festival'
+  const { state: boothState } = useBooths('Idea Festival', null)
+  const booths = boothState.status === 'success' ? boothState.booths : []
   return (
     <div className="min-h-screen bg-white text-wg-text">
       <Header active="ape" />
@@ -48,16 +51,16 @@ export default function IdeaFestivalPage() {
               <span className="font-semibold text-wg-primary">{title}</span>
             </div>
           )}
-          {page === 'home' && <Home />}
+          {page === 'home' && <Home booths={booths} />}
           {page === 'teams' && (
             <Cards
               title="참가 팀"
               desc="Idea Festival에 참가한 팀과 프로젝트를 만나보세요."
-              items={teams}
+              booths={booths}
             />
           )}
           {page === 'booths' && (
-            <Cards title="부스" desc="2026년 12월 29일 ~ 30일 · 금봉관 2층 강당" items={teams} />
+            <Cards title="부스" desc="2026년 12월 29일 ~ 30일 · 금봉관 2층 강당" booths={booths} />
           )}
           {page === 'hall' && <Hall />}
           {page === 'booth-form' && <Form />}
@@ -67,7 +70,7 @@ export default function IdeaFestivalPage() {
     </div>
   )
 }
-function Home() {
+function Home({ booths }: { booths: Booth[] }) {
   return (
     <>
       <section className="flex flex-col gap-8 pt-7 lg:flex-row lg:items-end lg:justify-between lg:pt-9.5">
@@ -105,20 +108,14 @@ function Home() {
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {teams.map((team, index) => (
+          {booths.map((booth) => (
             <Link
-              key={team}
+              key={booth.boothId}
               to="/idea/teams"
               className="rounded-2xl border border-wg-border bg-white px-7 py-7 transition-colors hover:border-wg-primary"
             >
-              <h3 className="text-xl font-bold text-wg-text">{team}</h3>
-              <p className="mt-3 text-base text-wg-sub">
-                {index === 3 || index === 4
-                  ? '창업 동아리'
-                  : index === 5
-                    ? '개발 동아리'
-                    : '프로젝트 팀'}
-              </p>
+              <h3 className="text-xl font-bold text-wg-text">{booth.name}</h3>
+              <p className="mt-3 text-base text-wg-sub">{booth.categoryName ?? '분류 미지정'}</p>
             </Link>
           ))}
         </div>
@@ -126,7 +123,7 @@ function Home() {
     </>
   )
 }
-function Cards({ title, desc, items }: { title: string; desc: string; items: string[] }) {
+function Cards({ title, desc, booths }: { title: string; desc: string; booths: Booth[] }) {
   return (
     <>
       <h1 className="font-wg-display text-4xl font-bold text-wg-primary">{title}</h1>
@@ -136,19 +133,24 @@ function Cards({ title, desc, items }: { title: string; desc: string; items: str
         placeholder="이름이나 분류 검색"
       />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((name, i) => (
-          <article key={name} className="rounded-2xl border border-[#ead9b9] p-5 shadow-card">
-            <span className="text-xs font-bold text-wg-accent">
-              {title === '부스'
-                ? `${['A2', 'A3', 'B1', 'B4', 'C2', 'D3'][i]} · 게임`
-                : 'PROJECT TEAM'}
-            </span>
-            <h2 className="mt-3 text-xl font-bold text-wg-primary">{name}</h2>
-            <p className="mt-2 text-sm leading-6 text-wg-sub">
-              아이디어를 현실로 만드는 프로젝트 팀
-            </p>
-          </article>
-        ))}
+        {booths.length === 0 ? (
+          <p className="col-span-full rounded-2xl border border-dashed border-wg-border p-8 text-center text-wg-sub">
+            등록된 부스가 없어요.
+          </p>
+        ) : (
+          booths.map((booth) => (
+            <article
+              key={booth.boothId}
+              className="rounded-2xl border border-[#ead9b9] p-5 shadow-card"
+            >
+              <span className="text-xs font-bold text-wg-accent">
+                {booth.categoryName ?? '분류 미지정'} · {booth.locationName ?? '위치 미지정'}
+              </span>
+              <h2 className="mt-3 text-xl font-bold text-wg-primary">{booth.name}</h2>
+              <p className="mt-2 text-sm leading-6 text-wg-sub">{booth.description}</p>
+            </article>
+          ))
+        )}
       </div>
     </>
   )
@@ -214,13 +216,20 @@ function Form() {
   const [locations, setLocations] = useState<LocationItem[]>([])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
+  const [occupiedNames, setOccupiedNames] = useState<Set<string>>(new Set())
   useEffect(() => {
-    Promise.all([getCategories(), getLocations()])
-      .then(([nextCategories, nextLocations]) => {
+    Promise.all([getCategories(), getLocations(), findFestival('Idea Festival')])
+      .then(async ([nextCategories, nextLocations, festival]) => {
         setCategories(nextCategories)
         setLocations(nextLocations)
         setCategoryId(String(nextCategories[0]?.id ?? ''))
         setLocationId(String(nextLocations[0]?.id ?? ''))
+        if (festival) {
+          const booths = await getBooths(festival.id, null)
+          setOccupiedNames(
+            new Set(booths.map((booth) => booth.locationName).filter(Boolean) as string[]),
+          )
+        }
       })
       .catch(() => setStatus('분류와 위치 정보를 불러오지 못했어요.'))
   }, [])
@@ -285,20 +294,14 @@ function Form() {
             ))}
           </select>
         </label>
-        <label className="mb-5 block text-sm font-bold">
-          위치
-          <select
-            value={locationId}
-            onChange={(event) => setLocationId(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-wg-border px-3 py-3 font-normal"
-          >
-            {locations.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="mb-5">
+          <BoothLocationPicker
+            locations={locations}
+            selectedId={locationId}
+            occupiedNames={occupiedNames}
+            onChange={setLocationId}
+          />
+        </div>
         {status && <p className="mb-4 text-sm text-wg-sub">{status}</p>}
         <button
           disabled={busy}
