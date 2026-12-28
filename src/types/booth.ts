@@ -11,4 +11,5 @@ export type Booth = {
   locationName: string | null // 위치 이름 (예: 1-1). 없으면 null
   categoryName: string | null // 분류 이름 (예: 음식). 없으면 null
   grade: Grade | null // 학년. 기존 부스는 null → 화면에 "미지정"
+  posterUrl: string | null // 포스터 경로 (예: /uploads/booth-poster/a.jpg). 없으면 null
 }
