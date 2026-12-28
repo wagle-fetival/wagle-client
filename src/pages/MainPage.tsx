@@ -7,6 +7,8 @@ import { MenuGroup, MenuLink, SidebarFrame } from '../components/SidebarMenu'
 import Hero from '../components/Hero'
 import BoothSection from '../components/BoothSection'
 import PerformanceSection from '../components/PerformanceSection'
+import { ChatRoom } from './SportsChatPage'
+import DevFestBoothForm from './festival/BoothForm'
 import { useFestivals } from '../hooks/useFestivals'
 import type { UpcomingFestival } from '../types/festival'
 import type { Page } from '../types/page'
@@ -208,10 +210,10 @@ function DevFestPage({ view, teams }: { view: DevFestView; teams: string[][] }) 
   if (view === 'teams') return <DevFestPanel title="참가 팀"><TeamCards teams={teams} /></DevFestPanel>
   if (view === 'booths') return <DevFestPanel title="부스 보기"><BoothSection festivalName="DevFest" grade={null} /></DevFestPanel>
   if (view === 'performances') return <DevFestPanel title="공연 순서"><PerformanceSection festivalName="DevFest" /></DevFestPanel>
-  if (view === 'booth-register') return <DevFestPanel title="부스 등록"><RegistrationNotice label="부스" /></DevFestPanel>
-  if (view === 'performance-register') return <DevFestPanel title="공연 등록"><RegistrationNotice label="공연" /></DevFestPanel>
-  if (view === 'chat') return <DevFestPanel title="응원 톡"><RegistrationNotice label="응원 톡" /></DevFestPanel>
-  if (view === 'hall') return <DevFestPanel title="명예의 전당"><RegistrationNotice label="명예의 전당" /></DevFestPanel>
+  if (view === 'booth-register') return <DevFestPanel title="부스 등록"><DevFestBoothForm /></DevFestPanel>
+  if (view === 'performance-register') return <DevFestPanel title="공연 등록"><DevFestRegistrationForm kind="공연" /></DevFestPanel>
+  if (view === 'chat') return <DevFestPanel title="응원 톡"><ChatRoom festivalName="DevFest" /></DevFestPanel>
+  if (view === 'hall') return <DevFestPanel title="명예의 전당"><HallOfFamePanel /></DevFestPanel>
   return <FestivalPage variant="devfest" title="DevFest" tag="소마고 축제" subtitle="학생들의 프로젝트와 팀을 만나보세요" list={teams} totalCount={teams.length} query="" onQueryChange={() => undefined} />
 }
 
@@ -219,8 +221,24 @@ function DevFestPanel({ title, children }: { title: string; children: ReactNode 
   return <section className="pt-12"><h1 className="mb-8 text-3xl font-bold text-wg-primary">{title}</h1>{children}</section>
 }
 
-function RegistrationNotice({ label }: { label: string }) {
-  return <div className="rounded-2xl border border-wg-line p-8 text-wg-sub">{label} 등록 화면을 준비 중이에요.</div>
+function DevFestRegistrationForm({ kind }: { kind: string }) {
+  return <form className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8" onSubmit={(event) => event.preventDefault()}>
+    <span className="text-xs font-bold tracking-[0.16em] text-wg-accent">{kind.toUpperCase()} APPLICATION</span>
+    <h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2>
+    <p className="mt-2 text-sm text-wg-sub">DevFest 무대에 오를 {kind} 정보를 작성해주세요.</p>
+    <div className="mt-6 grid gap-5 sm:grid-cols-2">
+      <Field label="팀 이름" name={`devfest-${kind}-team`} placeholder="예: GSMSV" />
+      <Field label="대표자" name={`devfest-${kind}-leader`} placeholder="대표자 이름" />
+      <Field label="장르" name={`devfest-${kind}-genre`} placeholder="예: 밴드, 댄스" />
+      <Field label="연락처" name={`devfest-${kind}-phone`} placeholder="010-0000-0000" type="tel" />
+      <div className="sm:col-span-2"><label className="mb-2 block text-sm font-bold text-wg-primary" htmlFor={`devfest-${kind}-description`}>소개</label><textarea id={`devfest-${kind}-description`} className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3 outline-none focus:border-wg-primary" placeholder={`${kind} 소개를 적어주세요.`} required /></div>
+    </div>
+    <button className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white" type="submit">등록 신청하기</button>
+  </form>
+}
+
+function HallOfFamePanel() {
+  return <div className="grid gap-4 md:grid-cols-3"><div className="rounded-xl border border-wg-border bg-wg-tint p-6 md:col-span-3"><p className="text-sm font-semibold text-wg-accent">DEVFEST RECORD</p><h2 className="mt-2 text-2xl font-bold text-wg-primary">오늘의 주인공을 만나보세요</h2><p className="mt-2 text-wg-sub">축제에서 기억에 남는 팀과 작품을 소개합니다.</p></div>{['대상', '최우수상', '인기상'].map((award) => <article key={award} className="rounded-xl border border-wg-border bg-white p-6"><span className="text-sm font-bold text-wg-accent">{award}</span><h3 className="mt-5 text-xl font-bold text-wg-primary">아직 기록이 없어요</h3><p className="mt-2 text-sm text-wg-sub">수상 팀이 정해지면 이곳에 표시됩니다.</p></article>)}</div>
 }
 
 function TeamCards({ teams }: { teams: string[][] }) {
