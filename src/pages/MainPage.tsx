@@ -28,7 +28,15 @@ import { applyServerDates, sortFestivals, UPCOMING_FESTIVALS } from '../utils/fe
 
 // 동백제 화면의 탭 (부스 목록은 /dongbaek 페이지로 옮겨짐)
 type BoothView = 'register' | 'confirm'
-type DevFestView = 'home' | 'teams' | 'booths' | 'booth-register' | 'performances' | 'performance-register' | 'chat' | 'hall'
+type DevFestView =
+  | 'home'
+  | 'teams'
+  | 'booths'
+  | 'booth-register'
+  | 'performances'
+  | 'performance-register'
+  | 'chat'
+  | 'hall'
 type Application = {
   team: string
   boothName: string
@@ -72,7 +80,17 @@ function pageFromHash(): Page {
 
 function devFestViewFromHash(): DevFestView {
   const view = window.location.hash.replace('#devfest/', '') as DevFestView
-  return ['teams', 'booths', 'booth-register', 'performances', 'performance-register', 'chat', 'hall'].includes(view) ? view : 'home'
+  return [
+    'teams',
+    'booths',
+    'booth-register',
+    'performances',
+    'performance-register',
+    'chat',
+    'hall',
+  ].includes(view)
+    ? view
+    : 'home'
 }
 
 function readApplication(): Application | null {
@@ -133,51 +151,51 @@ function MainPage() {
         <div className="flex flex-col lg:flex-row">
           {page === 'devfest' && <DevFestSidebar active={devFestView} />}
           <main className="mx-auto w-full max-w-[1440px] px-[5%] pb-28 md:px-[6.45%]">
-          {page === 'devfest' ? (
-            <DevFestPage view={devFestView} teams={filteredTeams} />
-          ) : page === 'ape' ? (
-            <FestivalPage
-              variant="ape"
-              title="Idea Festival"
-              tag="Idea Festival"
-              subtitle="아이디어를 나누고 새로운 팀을 만나보세요"
-              list={filteredTeams}
-              totalCount={activeTeams.length}
-              query={query}
-              onQueryChange={setQuery}
-            />
-          ) : null}
-          {page === 'dongbaek' && (
-            <DongbaekPage
-              view={boothView}
-              onViewChange={setBoothView}
-              application={application}
-              onSubmit={submitApplication}
-              onCancel={cancelApplication}
-            />
-          )}
-          {page === 'mypage' && (
-            <MyPage
-              application={application}
-              onShowApplication={() => {
-                setBoothView('confirm')
-                window.location.hash = '#dongbaek'
-              }}
-              saved={profileSaved}
-              onSave={() => {
-                setProfileSaved(true)
-                window.setTimeout(() => setProfileSaved(false), 1600)
-              }}
-            />
-          )}
-          {page === 'sports' && (
-            <>
-              <Hero title="체육대회" subtitle="함께 뛰고 즐기는 GSM 체육대회" />
-              <div className="rounded-3xl bg-white p-8 text-wagle-muted shadow-card">
-                경기 일정과 참여 정보를 확인해보세요.
-              </div>
-            </>
-          )}
+            {page === 'devfest' ? (
+              <DevFestPage view={devFestView} teams={filteredTeams} />
+            ) : page === 'ape' ? (
+              <FestivalPage
+                variant="ape"
+                title="Idea Festival"
+                tag="Idea Festival"
+                subtitle="아이디어를 나누고 새로운 팀을 만나보세요"
+                list={filteredTeams}
+                totalCount={activeTeams.length}
+                query={query}
+                onQueryChange={setQuery}
+              />
+            ) : null}
+            {page === 'dongbaek' && (
+              <DongbaekPage
+                view={boothView}
+                onViewChange={setBoothView}
+                application={application}
+                onSubmit={submitApplication}
+                onCancel={cancelApplication}
+              />
+            )}
+            {page === 'mypage' && (
+              <MyPage
+                application={application}
+                onShowApplication={() => {
+                  setBoothView('confirm')
+                  window.location.hash = '#dongbaek'
+                }}
+                saved={profileSaved}
+                onSave={() => {
+                  setProfileSaved(true)
+                  window.setTimeout(() => setProfileSaved(false), 1600)
+                }}
+              />
+            )}
+            {page === 'sports' && (
+              <>
+                <Hero title="체육대회" subtitle="함께 뛰고 즐기는 GSM 체육대회" />
+                <div className="rounded-3xl bg-white p-8 text-wagle-muted shadow-card">
+                  경기 일정과 참여 정보를 확인해보세요.
+                </div>
+              </>
+            )}
           </main>
         </div>
       )}
@@ -197,11 +215,23 @@ function DevFestSidebar({ active }: { active: DevFestView }) {
       </MenuGroup>
       <MenuGroup title="부스">
         <MenuLink to={link('booths')} label="부스 보기" isActive={active === 'booths'} />
-        <MenuLink to={link('booth-register')} label="부스 등록" isActive={active === 'booth-register'} />
+        <MenuLink
+          to={link('booth-register')}
+          label="부스 등록"
+          isActive={active === 'booth-register'}
+        />
       </MenuGroup>
       <MenuGroup title="공연">
-        <MenuLink to={link('performances')} label="공연 순서" isActive={active === 'performances'} />
-        <MenuLink to={link('performance-register')} label="공연 등록" isActive={active === 'performance-register'} />
+        <MenuLink
+          to={link('performances')}
+          label="공연 순서"
+          isActive={active === 'performances'}
+        />
+        <MenuLink
+          to={link('performance-register')}
+          label="공연 등록"
+          isActive={active === 'performance-register'}
+        />
       </MenuGroup>
       <MenuGroup title="소통과 기록">
         <MenuLink to={link('chat')} label="응원 톡" isActive={active === 'chat'} />
@@ -212,50 +242,240 @@ function DevFestSidebar({ active }: { active: DevFestView }) {
 }
 
 function DevFestPage({ view, teams }: { view: DevFestView; teams: string[][] }) {
-  if (view === 'teams') return <DevFestPanel title="참가 팀"><TeamCards teams={teams} /></DevFestPanel>
-  if (view === 'booths') return <DevFestPanel title="부스 보기"><BoothSection festivalName="DevFest" grade={null} /></DevFestPanel>
-  if (view === 'performances') return <DevFestPanel title="공연 순서"><PerformanceSection festivalName="DevFest" /></DevFestPanel>
-  if (view === 'booth-register') return <DevFestPanel title="부스 등록"><DevFestBoothForm /></DevFestPanel>
-  if (view === 'performance-register') return <DevFestPanel title="공연 등록"><DevFestPerformanceForm /></DevFestPanel>
-  if (view === 'chat') return <DevFestPanel title="응원 톡"><ChatRoom festivalName="DevFest" /></DevFestPanel>
-  if (view === 'hall') return <DevFestPanel title="명예의 전당"><HallOfFamePanel /></DevFestPanel>
-  return <FestivalPage variant="devfest" title="DevFest" tag="소마고 축제" subtitle="학생들의 프로젝트와 팀을 만나보세요" list={teams} totalCount={teams.length} query="" onQueryChange={() => undefined} />
+  if (view === 'teams')
+    return (
+      <DevFestPanel title="참가 팀">
+        <TeamCards teams={teams} />
+      </DevFestPanel>
+    )
+  if (view === 'booths')
+    return (
+      <DevFestPanel title="부스 보기">
+        <BoothSection festivalName="DevFest" grade={null} />
+      </DevFestPanel>
+    )
+  if (view === 'performances')
+    return (
+      <DevFestPanel title="공연 순서">
+        <PerformanceSection festivalName="DevFest" />
+      </DevFestPanel>
+    )
+  if (view === 'booth-register')
+    return (
+      <DevFestPanel title="부스 등록">
+        <DevFestBoothForm />
+      </DevFestPanel>
+    )
+  if (view === 'performance-register')
+    return (
+      <DevFestPanel title="공연 등록">
+        <DevFestPerformanceForm />
+      </DevFestPanel>
+    )
+  if (view === 'chat')
+    return (
+      <DevFestPanel title="응원 톡">
+        <ChatRoom festivalName="DevFest" />
+      </DevFestPanel>
+    )
+  if (view === 'hall')
+    return (
+      <DevFestPanel title="명예의 전당">
+        <HallOfFamePanel />
+      </DevFestPanel>
+    )
+  return (
+    <FestivalPage
+      variant="devfest"
+      title="DevFest"
+      tag="소마고 축제"
+      subtitle="학생들의 프로젝트와 팀을 만나보세요"
+      list={teams}
+      totalCount={teams.length}
+      query=""
+      onQueryChange={() => undefined}
+    />
+  )
 }
 
 function DevFestPanel({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="pt-12"><h1 className="mb-8 text-3xl font-bold text-wg-primary">{title}</h1>{children}</section>
+  return (
+    <section className="pt-12">
+      <h1 className="mb-8 text-3xl font-bold text-wg-primary">{title}</h1>
+      {children}
+    </section>
+  )
 }
 
 function DevFestBoothForm() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setMessage('')
+    event.preventDefault()
+    setBusy(true)
+    setMessage('')
     try {
       const form = new FormData(event.currentTarget)
-      const [festival, me, categories, locations] = await Promise.all([findFestival('DevFest'), getMe(), getCategories(), getLocations()])
-      if (!festival || !categories[0] || !locations[0]) throw new Error('DevFest, 부스 분류 또는 위치 정보가 없습니다.')
-      await createBooth({ festivalId: festival.id, userId: me.userId, categoryId: categories[0].id, locationId: locations[0].id, name: String(form.get('name')), description: String(form.get('description')) })
+      const [festival, me, categories, locations] = await Promise.all([
+        findFestival('DevFest'),
+        getMe(),
+        getCategories(),
+        getLocations(),
+      ])
+      if (!festival || !categories[0] || !locations[0])
+        throw new Error('DevFest, 부스 분류 또는 위치 정보가 없습니다.')
+      await createBooth({
+        festivalId: festival.id,
+        userId: me.userId,
+        categoryId: categories[0].id,
+        locationId: locations[0].id,
+        name: String(form.get('name')),
+        description: String(form.get('description')),
+      })
       setMessage('등록됐어요. 부스 보기에서 확인할 수 있습니다.')
       event.currentTarget.reset()
-      window.setTimeout(() => { window.location.hash = '#devfest/booths' }, 700)
-    } catch (error) { setMessage(error instanceof Error ? error.message : '등록에 실패했어요.') } finally { setBusy(false) }
+      window.setTimeout(() => {
+        window.location.hash = '#devfest/booths'
+      }, 700)
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : '등록에 실패했어요.')
+    } finally {
+      setBusy(false)
+    }
   }
-  return <form onSubmit={submit} className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8"><span className="text-xs font-bold tracking-[0.16em] text-wg-accent">BOOTH INFO</span><h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2><div className="mt-6 grid gap-5"><Field label="부스 이름" name="name" placeholder="예: 미니 게임존" /><div><label className="mb-2 block text-sm font-bold text-wg-primary" htmlFor="devfest-booth-description">부스 소개</label><textarea id="devfest-booth-description" name="description" required className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3" placeholder="부스에서 진행할 활동을 소개해주세요." /></div></div><button disabled={busy} className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white disabled:opacity-50">{busy ? '등록 중...' : '등록 신청하기'}</button>{message && <p className="mt-4 text-sm text-wg-primary">{message}</p>}</form>
+  return (
+    <form
+      onSubmit={submit}
+      className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8"
+    >
+      <span className="text-xs font-bold tracking-[0.16em] text-wg-accent">BOOTH INFO</span>
+      <h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2>
+      <div className="mt-6 grid gap-5">
+        <Field label="부스 이름" name="name" placeholder="예: 미니 게임존" />
+        <div>
+          <label
+            className="mb-2 block text-sm font-bold text-wg-primary"
+            htmlFor="devfest-booth-description"
+          >
+            부스 소개
+          </label>
+          <textarea
+            id="devfest-booth-description"
+            name="description"
+            required
+            className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3"
+            placeholder="부스에서 진행할 활동을 소개해주세요."
+          />
+        </div>
+      </div>
+      <button
+        disabled={busy}
+        className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white disabled:opacity-50"
+      >
+        {busy ? '등록 중...' : '등록 신청하기'}
+      </button>
+      {message && <p className="mt-4 text-sm text-wg-primary">{message}</p>}
+    </form>
+  )
 }
 
 function DevFestPerformanceForm() {
-  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('')
-  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setMessage(''); try { const form = new FormData(event.currentTarget); const festival = await findFestival('DevFest'); if (!festival) throw new Error('DevFest 축제를 찾을 수 없습니다.'); await createPerformance({ festivalId: festival.id, performer: String(form.get('performer')), genre: String(form.get('genre') || ''), description: String(form.get('description')), password: String(form.get('password')) }); setMessage('등록됐어요. 공연 순서에서 확인할 수 있습니다.'); event.currentTarget.reset(); window.setTimeout(() => { window.location.hash = '#devfest/performances' }, 700) } catch (error) { setMessage(error instanceof Error ? error.message : '등록에 실패했어요.') } finally { setBusy(false) } }
-  return <form onSubmit={submit} className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8"><span className="text-xs font-bold tracking-[0.16em] text-wg-accent">STAGE APPLICATION</span><h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2><div className="mt-6 grid gap-5 sm:grid-cols-2"><Field label="공연 팀 이름" name="performer" placeholder="예: GSMSV 밴드" /><Field label="장르" name="genre" placeholder="예: 밴드, 댄스" required={false} /><div className="sm:col-span-2"><label className="mb-2 block text-sm font-bold text-wg-primary" htmlFor="devfest-performance-description">공연 소개</label><textarea id="devfest-performance-description" name="description" required className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3" placeholder="공연을 소개해주세요." /></div><Field label="수정용 비밀번호" name="password" type="password" /></div><button disabled={busy} className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white disabled:opacity-50">{busy ? '등록 중...' : '등록 신청하기'}</button>{message && <p className="mt-4 text-sm text-wg-primary">{message}</p>}</form>
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true)
+    setMessage('')
+    try {
+      const form = new FormData(event.currentTarget)
+      const festival = await findFestival('DevFest')
+      if (!festival) throw new Error('DevFest 축제를 찾을 수 없습니다.')
+      await createPerformance({
+        festivalId: festival.id,
+        performer: String(form.get('performer')),
+        genre: String(form.get('genre') || ''),
+        description: String(form.get('description')),
+        password: String(form.get('password')),
+      })
+      setMessage('등록됐어요. 공연 순서에서 확인할 수 있습니다.')
+      event.currentTarget.reset()
+      window.setTimeout(() => {
+        window.location.hash = '#devfest/performances'
+      }, 700)
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : '등록에 실패했어요.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form
+      onSubmit={submit}
+      className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8"
+    >
+      <span className="text-xs font-bold tracking-[0.16em] text-wg-accent">STAGE APPLICATION</span>
+      <h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <Field label="공연 팀 이름" name="performer" placeholder="예: GSMSV 밴드" />
+        <Field label="장르" name="genre" placeholder="예: 밴드, 댄스" required={false} />
+        <div className="sm:col-span-2">
+          <label
+            className="mb-2 block text-sm font-bold text-wg-primary"
+            htmlFor="devfest-performance-description"
+          >
+            공연 소개
+          </label>
+          <textarea
+            id="devfest-performance-description"
+            name="description"
+            required
+            className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3"
+            placeholder="공연을 소개해주세요."
+          />
+        </div>
+        <Field label="수정용 비밀번호" name="password" type="password" />
+      </div>
+      <button
+        disabled={busy}
+        className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white disabled:opacity-50"
+      >
+        {busy ? '등록 중...' : '등록 신청하기'}
+      </button>
+      {message && <p className="mt-4 text-sm text-wg-primary">{message}</p>}
+    </form>
+  )
 }
 
 function HallOfFamePanel() {
-  return <div className="grid gap-4 md:grid-cols-3"><div className="rounded-xl border border-wg-border bg-wg-tint p-6 md:col-span-3"><p className="text-sm font-semibold text-wg-accent">DEVFEST RECORD</p><h2 className="mt-2 text-2xl font-bold text-wg-primary">오늘의 주인공을 만나보세요</h2><p className="mt-2 text-wg-sub">축제에서 기억에 남는 팀과 작품을 소개합니다.</p></div>{['대상', '최우수상', '인기상'].map((award) => <article key={award} className="rounded-xl border border-wg-border bg-white p-6"><span className="text-sm font-bold text-wg-accent">{award}</span><h3 className="mt-5 text-xl font-bold text-wg-primary">아직 기록이 없어요</h3><p className="mt-2 text-sm text-wg-sub">수상 팀이 정해지면 이곳에 표시됩니다.</p></article>)}</div>
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <div className="rounded-xl border border-wg-border bg-wg-tint p-6 md:col-span-3">
+        <p className="text-sm font-semibold text-wg-accent">DEVFEST RECORD</p>
+        <h2 className="mt-2 text-2xl font-bold text-wg-primary">오늘의 주인공을 만나보세요</h2>
+        <p className="mt-2 text-wg-sub">축제에서 기억에 남는 팀과 작품을 소개합니다.</p>
+      </div>
+      {['대상', '최우수상', '인기상'].map((award) => (
+        <article key={award} className="rounded-xl border border-wg-border bg-white p-6">
+          <span className="text-sm font-bold text-wg-accent">{award}</span>
+          <h3 className="mt-5 text-xl font-bold text-wg-primary">아직 기록이 없어요</h3>
+          <p className="mt-2 text-sm text-wg-sub">수상 팀이 정해지면 이곳에 표시됩니다.</p>
+        </article>
+      ))}
+    </div>
+  )
 }
 
 function TeamCards({ teams }: { teams: string[][] }) {
-  return <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{teams.map(([name, detail]) => <div key={name} className="rounded-2xl border border-wg-line p-6"><h2 className="text-xl font-bold">{name}</h2><p className="mt-2 text-wg-sub">{detail}</p></div>)}</div>
+  return (
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {teams.map(([name, detail]) => (
+        <div key={name} className="rounded-2xl border border-wg-line p-6">
+          <h2 className="text-xl font-bold">{name}</h2>
+          <p className="mt-2 text-wg-sub">{detail}</p>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 // 홈 화면 (시안 Main.html): 소개 + 다가오는 축제 카드 4장
