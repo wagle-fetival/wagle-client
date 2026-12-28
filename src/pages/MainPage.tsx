@@ -8,7 +8,12 @@ import Hero from '../components/Hero'
 import BoothSection from '../components/BoothSection'
 import PerformanceSection from '../components/PerformanceSection'
 import { ChatRoom } from './SportsChatPage'
-import DevFestBoothForm from './festival/BoothForm'
+import { createBooth } from '../apis/booth'
+import { createPerformance } from '../apis/performance'
+import { findFestival } from '../apis/festival'
+import { getMe } from '../apis/user'
+import { getCategories } from '../apis/category'
+import { getLocations } from '../apis/location'
 import { useFestivals } from '../hooks/useFestivals'
 import type { UpcomingFestival } from '../types/festival'
 import type { Page } from '../types/page'
@@ -211,7 +216,7 @@ function DevFestPage({ view, teams }: { view: DevFestView; teams: string[][] }) 
   if (view === 'booths') return <DevFestPanel title="부스 보기"><BoothSection festivalName="DevFest" grade={null} /></DevFestPanel>
   if (view === 'performances') return <DevFestPanel title="공연 순서"><PerformanceSection festivalName="DevFest" /></DevFestPanel>
   if (view === 'booth-register') return <DevFestPanel title="부스 등록"><DevFestBoothForm /></DevFestPanel>
-  if (view === 'performance-register') return <DevFestPanel title="공연 등록"><DevFestRegistrationForm kind="공연" /></DevFestPanel>
+  if (view === 'performance-register') return <DevFestPanel title="공연 등록"><DevFestPerformanceForm /></DevFestPanel>
   if (view === 'chat') return <DevFestPanel title="응원 톡"><ChatRoom festivalName="DevFest" /></DevFestPanel>
   if (view === 'hall') return <DevFestPanel title="명예의 전당"><HallOfFamePanel /></DevFestPanel>
   return <FestivalPage variant="devfest" title="DevFest" tag="소마고 축제" subtitle="학생들의 프로젝트와 팀을 만나보세요" list={teams} totalCount={teams.length} query="" onQueryChange={() => undefined} />
@@ -221,20 +226,28 @@ function DevFestPanel({ title, children }: { title: string; children: ReactNode 
   return <section className="pt-12"><h1 className="mb-8 text-3xl font-bold text-wg-primary">{title}</h1>{children}</section>
 }
 
-function DevFestRegistrationForm({ kind }: { kind: string }) {
-  return <form className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8" onSubmit={(event) => event.preventDefault()}>
-    <span className="text-xs font-bold tracking-[0.16em] text-wg-accent">{kind.toUpperCase()} APPLICATION</span>
-    <h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2>
-    <p className="mt-2 text-sm text-wg-sub">DevFest 무대에 오를 {kind} 정보를 작성해주세요.</p>
-    <div className="mt-6 grid gap-5 sm:grid-cols-2">
-      <Field label="팀 이름" name={`devfest-${kind}-team`} placeholder="예: GSMSV" />
-      <Field label="대표자" name={`devfest-${kind}-leader`} placeholder="대표자 이름" />
-      <Field label="장르" name={`devfest-${kind}-genre`} placeholder="예: 밴드, 댄스" />
-      <Field label="연락처" name={`devfest-${kind}-phone`} placeholder="010-0000-0000" type="tel" />
-      <div className="sm:col-span-2"><label className="mb-2 block text-sm font-bold text-wg-primary" htmlFor={`devfest-${kind}-description`}>소개</label><textarea id={`devfest-${kind}-description`} className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3 outline-none focus:border-wg-primary" placeholder={`${kind} 소개를 적어주세요.`} required /></div>
-    </div>
-    <button className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white" type="submit">등록 신청하기</button>
-  </form>
+function DevFestBoothForm() {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setMessage('')
+    try {
+      const form = new FormData(event.currentTarget)
+      const [festival, me, categories, locations] = await Promise.all([findFestival('DevFest'), getMe(), getCategories(), getLocations()])
+      if (!festival || !categories[0] || !locations[0]) throw new Error('DevFest, 부스 분류 또는 위치 정보가 없습니다.')
+      await createBooth({ festivalId: festival.id, userId: me.userId, categoryId: categories[0].id, locationId: locations[0].id, name: String(form.get('name')), description: String(form.get('description')) })
+      setMessage('등록됐어요. 부스 보기에서 확인할 수 있습니다.')
+      event.currentTarget.reset()
+      window.setTimeout(() => { window.location.hash = '#devfest/booths' }, 700)
+    } catch (error) { setMessage(error instanceof Error ? error.message : '등록에 실패했어요.') } finally { setBusy(false) }
+  }
+  return <form onSubmit={submit} className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8"><span className="text-xs font-bold tracking-[0.16em] text-wg-accent">BOOTH INFO</span><h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2><div className="mt-6 grid gap-5"><Field label="부스 이름" name="name" placeholder="예: 미니 게임존" /><div><label className="mb-2 block text-sm font-bold text-wg-primary" htmlFor="devfest-booth-description">부스 소개</label><textarea id="devfest-booth-description" name="description" required className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3" placeholder="부스에서 진행할 활동을 소개해주세요." /></div></div><button disabled={busy} className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white disabled:opacity-50">{busy ? '등록 중...' : '등록 신청하기'}</button>{message && <p className="mt-4 text-sm text-wg-primary">{message}</p>}</form>
+}
+
+function DevFestPerformanceForm() {
+  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('')
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setMessage(''); try { const form = new FormData(event.currentTarget); const festival = await findFestival('DevFest'); if (!festival) throw new Error('DevFest 축제를 찾을 수 없습니다.'); await createPerformance({ festivalId: festival.id, performer: String(form.get('performer')), genre: String(form.get('genre') || ''), description: String(form.get('description')), password: String(form.get('password')) }); setMessage('등록됐어요. 공연 순서에서 확인할 수 있습니다.'); event.currentTarget.reset(); window.setTimeout(() => { window.location.hash = '#devfest/performances' }, 700) } catch (error) { setMessage(error instanceof Error ? error.message : '등록에 실패했어요.') } finally { setBusy(false) } }
+  return <form onSubmit={submit} className="rounded-xl border border-wg-border bg-white p-6 shadow-card md:p-8"><span className="text-xs font-bold tracking-[0.16em] text-wg-accent">STAGE APPLICATION</span><h2 className="mt-2 text-xl font-bold text-wg-primary">신청서 작성</h2><div className="mt-6 grid gap-5 sm:grid-cols-2"><Field label="공연 팀 이름" name="performer" placeholder="예: GSMSV 밴드" /><Field label="장르" name="genre" placeholder="예: 밴드, 댄스" required={false} /><div className="sm:col-span-2"><label className="mb-2 block text-sm font-bold text-wg-primary" htmlFor="devfest-performance-description">공연 소개</label><textarea id="devfest-performance-description" name="description" required className="min-h-32 w-full rounded-xl border border-wg-border px-4 py-3" placeholder="공연을 소개해주세요." /></div><Field label="수정용 비밀번호" name="password" type="password" /></div><button disabled={busy} className="mt-6 rounded-wg-btn bg-wg-primary px-6 py-3 font-semibold text-white disabled:opacity-50">{busy ? '등록 중...' : '등록 신청하기'}</button>{message && <p className="mt-4 text-sm text-wg-primary">{message}</p>}</form>
 }
 
 function HallOfFamePanel() {
