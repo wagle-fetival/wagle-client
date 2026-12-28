@@ -323,10 +323,14 @@ function MyItemsSection({ userId }: { userId: number }) {
         <p className="py-4.25 text-wg-sub">아직 등록한 부스나 공연이 없어요.</p>
       )}
 
-      {/* 부스가 하나도 없으면 포스터 안내 (공연만 등록한 사람에게도 보임)
-          TODO: 서버에 실제로 등록되는 부스 등록 페이지가 생기면 여기에 링크 넣기 */}
+      {/* 부스가 하나도 없으면 포스터 안내 (공연만 등록한 사람에게도 보임) */}
       {state.status === 'success' && !state.items.some((item) => item.kind === 'booth') && (
-        <p className="py-2 text-wg-sub">부스를 등록하면 포스터를 올릴 수 있어요.</p>
+        <p className="py-2 text-wg-sub">
+          부스를 등록하면 포스터를 올릴 수 있어요.{' '}
+          <Link to="/dongbaek/booths/new" className="font-semibold text-wg-primary underline">
+            부스 등록하기
+          </Link>
+        </p>
       )}
 
       {state.status === 'success' && state.items.length > 0 && (
