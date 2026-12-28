@@ -389,10 +389,11 @@ function DevFestPerformanceForm() {
     setMessage('')
     try {
       const form = new FormData(event.currentTarget)
-      const festival = await findFestival('DevFest')
+      const [festival, me] = await Promise.all([findFestival('DevFest'), getMe()])
       if (!festival) throw new Error('DevFest 축제를 찾을 수 없습니다.')
       await createPerformance({
         festivalId: festival.id,
+        userId: me.userId,
         performer: String(form.get('performer')),
         genre: String(form.get('genre') || ''),
         description: String(form.get('description')),

@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../apis/client'
 import { findFestival } from '../apis/festival'
 import { createPerformance } from '../apis/performance'
+import { getMe } from '../apis/user'
 import FestivalLayout from '../components/FestivalLayout'
 import Input from '../components/Input'
 import PerformancePreview from '../components/PerformancePreview'
@@ -53,8 +54,10 @@ function SportsPerformanceFormPage() {
         return
       }
 
+      const me = await getMe()
       await createPerformance({
         festivalId: festival.id,
+        userId: me.userId,
         performer: performer.trim(),
         genre: genre.trim() || undefined, // 장르는 선택: 비어 있으면 아예 안 보냄
         description: description.trim(),

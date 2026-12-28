@@ -15,6 +15,7 @@ export type Performance = {
 // userId도 보내지 않음 (로그인 세션으로 서버가 알 수 있는지 백엔드 확인 필요)
 export type PerformanceCreateRequest = {
   festivalId: number
+  userId: number
   performer: string // 공연 팀 이름
   genre?: string // 장르 (선택: 비어 있으면 아예 안 보냄)
   description: string // 공연 소개
