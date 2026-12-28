@@ -1,23 +1,22 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 
 import BoothSection from '../components/BoothSection'
 import FestivalLayout from '../components/FestivalLayout'
 import FestivalSidebar from '../components/FestivalSidebar'
-import type { Grade } from '../types/booth'
 import { formatFestivalDate, getDdayLabel } from '../utils/festivalDate'
 import { findUpcomingFestival } from '../utils/festivals'
-
-// 주소의 ?grade= 값을 학년으로 바꾸기 (1, 2, 3이 아니면 전체 보기)
-const toGrade = (value: string | null): Grade | null =>
-  value === '1' || value === '2' || value === '3' ? (Number(value) as Grade) : null
 
 // 동백제 일정·장소 (메인 "다가오는 축제" 카드와 같은 값)
 const dongbaek = findUpcomingFestival('동백제')
 
-// 동백제 축제 홈 (시안 DongHome.html): /dongbaek (전체 부스), /dongbaek?grade=1 (1학년 부스)
+// 동백제 축제 홈 (시안 DongHome.html): /dongbaek
 function DongbaekPage() {
   const [searchParams] = useSearchParams() // 주소의 ? 뒤 값 읽기
-  const grade = toGrade(searchParams.get('grade'))
+
+  // 예전 학년 링크(/dongbaek?grade=1)는 부스 보기의 그 학년 탭으로 보냄
+  if (searchParams.has('grade')) {
+    return <Navigate to={`/dongbaek/booths?${searchParams}`} replace />
+  }
 
   // D-day는 날짜가 있을 때만 (끝났으면 '종료')
   const dday = dongbaek?.startDate ? getDdayLabel(dongbaek.startDate, dongbaek.endDate) : null
@@ -30,10 +29,7 @@ function DongbaekPage() {
     .join(', ')
 
   return (
-    <FestivalLayout
-      festival="dongbaek"
-      sidebar={<FestivalSidebar active={grade ? `grade-${grade}` : 'booths'} />}
-    >
+    <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active="home" />}>
       {/* 위 38px(좁은 화면 28px), 덩어리 사이 28px */}
       <div className="flex flex-col gap-7 pt-7 text-sm break-keep text-wg-text lg:pt-9.5">
         {/* 축제 소개: 넓으면 왼쪽 글 + 오른쪽 버튼, 좁으면 위아래로 */}
@@ -59,13 +55,13 @@ function DongbaekPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {/* 같은 페이지 아래 부스 목록으로 스크롤 */}
-            <a
-              href="#booths"
+            {/* 학년을 고르지 않은 전체 부스 보기로 이동 */}
+            <Link
+              to="/dongbaek/booths"
               className="inline-flex min-h-10.25 items-center justify-center rounded-wg-btn bg-wg-primary px-4.75 font-semibold whitespace-nowrap text-white"
             >
               부스 보기
-            </a>
+            </Link>
             <Link
               to="/performances"
               className="inline-flex min-h-10.25 items-center justify-center rounded-wg-btn border border-wg-outline bg-white px-4.75 font-semibold whitespace-nowrap text-wg-primary"
@@ -75,8 +71,8 @@ function DongbaekPage() {
           </div>
         </section>
 
-        {/* key: 학년이 바뀌면 목록을 새로 만들어서 '불러오는 중'부터 다시 보여줌 */}
-        <BoothSection key={grade ?? 'all'} grade={grade} />
+        {/* 홈에서는 항상 전체 부스를 보여줌 */}
+        <BoothSection grade={null} />
       </div>
     </FestivalLayout>
   )

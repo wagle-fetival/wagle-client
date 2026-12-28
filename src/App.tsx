@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import AdminPage from './pages/AdminPage'
 import AdminRecordsPage from './pages/AdminRecordsPage'
+import DongbaekBoothsPage from './pages/DongbaekBoothsPage'
 import DongbaekPage from './pages/DongbaekPage'
 import LoginPage from './pages/LoginPage'
 import MainPage from './pages/MainPage'
@@ -34,12 +35,21 @@ function App() {
         <Route path="/" element={<MainPage />} />
         <Route path="/idea/:page" element={<IdeaFestivalPage />} />
 
-        {/* 동백제 메인 페이지 (?grade=1 처럼 학년을 고를 수 있음) */}
+        {/* 동백제 메인 페이지 (예전 ?grade=1 링크는 부스 보기로 보냄) */}
         <Route
           path="/dongbaek"
           element={
             <FestivalPeriodGuard festivalName="동백제">
               <DongbaekPage />
+            </FestivalPeriodGuard>
+          }
+        />
+        {/* 동백제 부스 보기 (?grade=1 처럼 학년을 고를 수 있음) */}
+        <Route
+          path="/dongbaek/booths"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <DongbaekBoothsPage />
             </FestivalPeriodGuard>
           }
         />
