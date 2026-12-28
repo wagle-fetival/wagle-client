@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
@@ -103,6 +103,7 @@ function readApplication(): Application | null {
 }
 
 function MainPage() {
+  const location = useLocation()
   const [page, setPage] = useState<Page>(pageFromHash)
   const [devFestView, setDevFestView] = useState<DevFestView>(devFestViewFromHash)
   const [boothView, setBoothView] = useState<BoothView>('register')
@@ -117,7 +118,7 @@ function MainPage() {
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
-  }, [])
+  }, [location])
 
   function submitApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
