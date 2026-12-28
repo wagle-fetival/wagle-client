@@ -39,6 +39,7 @@ export function useChat(festivalName: string) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [lock, setLock] = useState<ChatLockStatus>(UNKNOWN_LOCK)
   const [myUserId, setMyUserId] = useState<number | null>(null) // 로그인 안 했으면 null
+  const [myUserName, setMyUserName] = useState('')
   const [tryCount, setTryCount] = useState(0) // 숫자가 바뀌면 아래 useEffect가 다시 실행됨
   const lastIdRef = useRef<number | undefined>(undefined) // 받은 메시지 중 마지막 messageId
 
@@ -56,7 +57,10 @@ export function useChat(festivalName: string) {
     let ignore = false
     getMe()
       .then((user) => {
-        if (!ignore) setMyUserId(user.userId)
+        if (!ignore) {
+          setMyUserId(user.userId)
+          setMyUserName(user.name)
+        }
       })
       .catch((error: unknown) => console.error(error))
     return () => {
@@ -164,5 +168,5 @@ export function useChat(festivalName: string) {
     addMessages([message])
   }
 
-  return { state, messages, lock, myUserId, retry, send }
+  return { state, messages, lock, myUserId, myUserName, retry, send }
 }

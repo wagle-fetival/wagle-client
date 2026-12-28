@@ -1,13 +1,53 @@
-import { Link } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { createBooth } from '../../apis/booth'
+import { findFestival } from '../../apis/festival'
+import { getCategories } from '../../apis/category'
+import { getLocations } from '../../apis/location'
+import { getMe } from '../../apis/user'
 import Input from '../../components/Input'
 import TextArea from '../../components/TextArea'
 
 export default function BoothForm() {
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const value = (id: string) =>
+    (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement)?.value.trim() ?? ''
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const [festival, me, categories, locations] = await Promise.all([
+        findFestival('동백제'),
+        getMe(),
+        getCategories(),
+        getLocations(),
+      ])
+      if (!festival || !categories[0] || !locations[0])
+        throw new Error('축제 분류 또는 위치 정보를 찾을 수 없어요.')
+      await createBooth({
+        festivalId: festival.id,
+        userId: me.userId,
+        categoryId: categories[0].id,
+        locationId: locations[0].id,
+        name: value('booth-name'),
+        description: value('booth-description'),
+      })
+      navigate('/dongbaek')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '부스 신청에 실패했어요.')
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_280px]">
       <form
         className="rounded-xl border border-wg-border bg-white p-5 shadow-card sm:p-7 lg:p-8"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={submit}
       >
         <div className="border-b border-wg-line pb-5">
           <span className="text-xs font-bold tracking-[0.16em] text-wg-accent">BOOTH INFO</span>
@@ -16,6 +56,7 @@ export default function BoothForm() {
             담당자가 확인할 수 있도록 부스 정보를 정확하게 작성해주세요.
           </p>
         </div>
+        {error && <p className="mt-4 text-sm font-semibold text-wg-danger">{error}</p>}
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <Input id="booth-team" label="팀 이름" placeholder="예: GSM 창업 동아리" required />
           <Input id="booth-name" label="부스 이름" placeholder="예: 미니 게임존" required />
@@ -40,7 +81,7 @@ export default function BoothForm() {
             type="submit"
             className="inline-flex min-h-10.5 items-center justify-center rounded-wg-btn bg-wg-primary px-6 font-semibold text-white"
           >
-            신청하기
+            {busy ? '신청 중...' : '신청하기'}
           </button>
         </div>
       </form>

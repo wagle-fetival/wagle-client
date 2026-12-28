@@ -120,13 +120,34 @@ function MainPage() {
     return () => window.removeEventListener('hashchange', sync)
   }, [location])
 
-  function submitApplication(event: FormEvent<HTMLFormElement>) {
+  async function submitApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const value = Object.fromEntries(form.entries()) as Application
-    localStorage.setItem('wagle_booth_application', JSON.stringify(value))
-    setApplication(value)
-    setBoothView('confirm')
+    try {
+      const [festival, me, categories, locations] = await Promise.all([
+        findFestival('동백제'),
+        getMe(),
+        getCategories(),
+        getLocations(),
+      ])
+      if (!festival || !categories[0] || !locations[0])
+        throw new Error('축제 정보를 찾을 수 없어요.')
+      await createBooth({
+        festivalId: festival.id,
+        userId: me.userId,
+        categoryId: categories[0].id,
+        locationId: locations[0].id,
+        name: value.boothName,
+        description: value.description,
+      })
+      localStorage.setItem('wagle_booth_application', JSON.stringify(value))
+      setApplication(value)
+      setBoothView('confirm')
+    } catch (caught) {
+      console.error(caught)
+      window.alert(caught instanceof Error ? caught.message : '부스 신청에 실패했어요.')
+    }
   }
 
   function cancelApplication() {
