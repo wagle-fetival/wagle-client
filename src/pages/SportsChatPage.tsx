@@ -57,7 +57,7 @@ function SportsChatPage() {
 
 // 채팅 상자: 메시지 목록 + 아래 입력칸
 export function ChatRoom({ festivalName }: { festivalName: string }) {
-  const { state, messages, lock, myUserId, retry, send } = useChat(festivalName)
+  const { state, messages, lock, myUserId, myUserName, retry, send } = useChat(festivalName)
   const [text, setText] = useState('')
   const [error, setError] = useState('')
   const [isSending, setIsSending] = useState(false)
@@ -156,7 +156,7 @@ export function ChatRoom({ festivalName }: { festivalName: string }) {
             >
               {/* 팀 결정: 이름 대신 "나" / "익명" */}
               <span className="text-[13px] font-semibold text-wg-sub">
-                {isMine ? '나' : '익명'}
+                {message.name || (isMine ? myUserName || '나' : '이름 없음')}
               </span>
               <div
                 className={`flex max-w-[82%] items-end gap-1.75 ${isMine ? 'flex-row-reverse' : ''}`}

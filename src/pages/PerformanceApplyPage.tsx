@@ -1,9 +1,44 @@
+import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { createPerformance } from '../apis/performance'
+import { findFestival } from '../apis/festival'
+import { getMe } from '../apis/user'
 import FestivalLayout from '../components/FestivalLayout'
 import FestivalSidebar from '../components/FestivalSidebar'
 import Input from '../components/Input'
 import TextArea from '../components/TextArea'
 
 function PerformanceApplyPage() {
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const getValue = (id: string) =>
+    (
+      document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    )?.value.trim() ?? ''
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const [festival, me] = await Promise.all([findFestival('동백제'), getMe()])
+      if (!festival) throw new Error('동백제 정보를 찾을 수 없어요.')
+      await createPerformance({
+        festivalId: festival.id,
+        userId: me.userId,
+        performer: getValue('performance-team'),
+        genre: getValue('performance-type'),
+        description: getValue('performance-detail'),
+        password: getValue('performance-password'),
+      })
+      navigate('/performances')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '공연 신청에 실패했어요.')
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <FestivalLayout festival="dongbaek" sidebar={<FestivalSidebar active="performance-apply" />}>
       <div className="flex flex-col gap-7 pt-7 text-sm break-keep text-wg-text lg:pt-9.5">
@@ -18,7 +53,7 @@ function PerformanceApplyPage() {
         <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_280px]">
           <form
             className="rounded-xl border border-wg-border bg-white p-5 shadow-card sm:p-7 lg:p-8"
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={submit}
           >
             <div className="border-b border-wg-line pb-5">
               <span className="text-xs font-bold tracking-[0.16em] text-wg-accent">
@@ -58,12 +93,6 @@ function PerformanceApplyPage() {
                 </select>
               </label>
               <Input
-                id="performance-time"
-                label="희망 시간"
-                placeholder="예: 13:00 ~ 13:20"
-                required
-              />
-              <Input
                 id="performance-members"
                 label="공연 인원"
                 placeholder="예: 5명"
@@ -77,7 +106,9 @@ function PerformanceApplyPage() {
                 className="sm:col-span-2"
                 required
               />
+              <Input id="performance-password" label="수정용 비밀번호" type="password" required />
             </div>
+            {error && <p className="mt-4 text-sm font-semibold text-wg-danger">{error}</p>}
 
             <div className="mt-7 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
               <button
@@ -90,7 +121,7 @@ function PerformanceApplyPage() {
                 type="submit"
                 className="inline-flex min-h-10.5 items-center justify-center rounded-wg-btn bg-wg-primary px-6 font-semibold text-white"
               >
-                신청하기
+                {busy ? '신청 중...' : '신청하기'}
               </button>
             </div>
           </form>
