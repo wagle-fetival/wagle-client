@@ -1,8 +1,15 @@
-import { ComingSoon, MenuGroup, MenuLink, SidebarFrame } from './SidebarMenu'
+import { MenuGroup, MenuLink, SidebarFrame } from './SidebarMenu'
 
 // 사이드바에서 선택될 수 있는 메뉴 이름
 export type SidebarItem =
-  'home' | 'booths' | 'poster' | 'event-booth' | 'chat' | 'performances' | 'performance-apply'
+  | 'home'
+  | 'booths'
+  | 'booth-form'
+  | 'poster'
+  | 'event-booth'
+  | 'chat'
+  | 'performances'
+  | 'performance-apply'
 
 type FestivalSidebarProps = {
   active: SidebarItem // 지금 보고 있는 메뉴 (연한 갈색 배경으로 표시)
@@ -19,8 +26,7 @@ function FestivalSidebar({ active }: FestivalSidebarProps) {
       <MenuGroup title="부스">
         {/* 학년은 부스 보기 페이지 안의 탭에서 고름 */}
         <MenuLink to="/dongbaek/booths" label="부스 보기" isActive={active === 'booths'} />
-        {/* TODO: 동백제 부스 등록 페이지 주소가 생기면 MenuLink로 바꾸기 */}
-        <ComingSoon label="부스 등록" />
+        <MenuLink to="/dongbaek/booths/new" label="부스 등록" isActive={active === 'booth-form'} />
         <MenuLink to="/festival/poster" label="포스터 보러가기" isActive={active === 'poster'} />
         {/* 팀원(#13)이 만든 이벤트 부스 페이지 */}
         <MenuLink

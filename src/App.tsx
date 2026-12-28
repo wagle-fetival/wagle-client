@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import AdminPage from './pages/AdminPage'
 import AdminRecordsPage from './pages/AdminRecordsPage'
+import DongbaekBoothFormPage from './pages/DongbaekBoothFormPage'
 import DongbaekBoothsPage from './pages/DongbaekBoothsPage'
 import DongbaekPage from './pages/DongbaekPage'
 import LoginPage from './pages/LoginPage'
@@ -50,6 +51,15 @@ function App() {
           element={
             <FestivalPeriodGuard festivalName="동백제">
               <DongbaekBoothsPage />
+            </FestivalPeriodGuard>
+          }
+        />
+        {/* 동백제 부스 등록 (로그인 필요) */}
+        <Route
+          path="/dongbaek/booths/new"
+          element={
+            <FestivalPeriodGuard festivalName="동백제">
+              <DongbaekBoothFormPage />
             </FestivalPeriodGuard>
           }
         />

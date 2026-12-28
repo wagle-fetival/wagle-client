@@ -1,7 +1,8 @@
 import type { Booth } from '../types/booth'
 
 type BoothCardProps = {
-  booth: Booth
+  // 카드에 필요한 값만 받음 (부스 등록의 미리보기에서도 씀)
+  booth: Pick<Booth, 'name' | 'description' | 'locationName' | 'categoryName'>
 }
 
 // 작은 이름표 (위치, 분류): 높이 23px, 모서리 5px, 연한 갈색
